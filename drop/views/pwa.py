@@ -18,10 +18,12 @@ def favicon_view(request):
 
 def manifest_view(request):
     manifest_data = {
+        "id": "/",
         "name": "SPIDDY Web Drop - Anonymous File Sharing & Spider-Verse Rooms",
         "short_name": "SpiddyWeb",
         "description": "Fast, temporary, encrypted anonymous file sharing & Spider-Verse chat rooms.",
         "start_url": "/",
+        "scope": "/",
         "display": "standalone",
         "background_color": "#0f1117",
         "theme_color": "#dc2626",
@@ -31,13 +33,19 @@ def manifest_view(request):
                 "src": "/static/drop/images/android-chrome-192x192.png",
                 "sizes": "192x192",
                 "type": "image/png",
-                "purpose": "any maskable"
+                "purpose": "any"
             },
             {
                 "src": "/static/drop/images/android-chrome-512x512.png",
                 "sizes": "512x512",
                 "type": "image/png",
-                "purpose": "any maskable"
+                "purpose": "any"
+            },
+            {
+                "src": "/static/drop/images/android-chrome-512x512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable"
             }
         ]
     }
@@ -46,13 +54,15 @@ def manifest_view(request):
 
 def service_worker_view(request):
     sw_code = """
-const CACHE_NAME = 'spiddy-cache-v1';
+const CACHE_NAME = 'spiddy-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/upload/',
   '/receive/',
-  'https://cdn.tailwindcss.com',
-  'https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png'
+  '/static/drop/css/output.css',
+  '/static/drop/js/crypto.js',
+  '/static/drop/images/android-chrome-192x192.png',
+  '/static/drop/images/android-chrome-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -77,10 +87,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // Never intercept cross-origin (R2/CDN), WebSockets, uploads, file downloads, or live room APIs
+  if (url.origin !== self.location.origin) return;
+  if (
+    url.pathname.startsWith('/ws/') ||
+    url.pathname.startsWith('/file/') ||
+    url.pathname.startsWith('/upload/') ||
+    url.pathname.startsWith('/room/')
+  ) {
+    return;
+  }
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+    fetch(event.request).catch(() => caches.match(event.request))
   );
 });
 """
