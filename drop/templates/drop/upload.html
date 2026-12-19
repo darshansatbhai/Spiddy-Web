@@ -72,6 +72,18 @@
             </div>
         </div>
 
+        <div class="bg-gray-900/70 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">🛡️</span>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-blue-300 uppercase tracking-wider">Stark Industries E2E Encryption</p>
+                    <p class="text-[11px] text-gray-400">Encrypts in your browser (AES-256-GCM) before upload. Server never reads your file.</p>
+                </div>
+            </div>
+            <input type="checkbox" id="e2eEncryptToggle" name="e2e_encrypt"
+                class="h-5 w-5 rounded border-gray-500 bg-gray-800 text-blue-500 focus:ring-blue-500 cursor-pointer shrink-0">
+        </div>
+
         <div id="uploadProgress" class="hidden">
             <div class="flex justify-between text-xs mb-2">
                 <span class="text-gray-400" id="uploadStatus">Uploading...</span>
@@ -313,13 +325,38 @@
             fileToUpload = new File([zipBlob], `Spiddy_Drop_Bundle_${selectedFiles.length}_files.zip`, { type: 'application/zip' });
         }
 
-        const file = fileToUpload;
-        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-        const uploadId = generateUploadId();
+        let file = fileToUpload;
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         const expiresHours = document.querySelector('[name=expires_hours]').value;
         const oneTime = document.querySelector('[name=one_time]').checked;
         const passwordVal = document.querySelector('[name=password]').value;
+        const e2eToggle = document.getElementById('e2eEncryptToggle');
+        const useE2E = Boolean(e2eToggle && e2eToggle.checked);
+        let e2eHashFragment = '';
+
+        // Stark Industries E2E client-side encryption (Web Crypto AES-256-GCM)
+        if (useE2E && window.SpiddyCrypto && window.SpiddyCrypto.isSupported()) {
+            if (file.size > 250 * 1024 * 1024) {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Web Swing (Upload)';
+                fileInfoEl.textContent = 'In-browser E2E encryption supports files up to 250 MB (use normal upload or Web-Slinger P2P for larger files).';
+                return;
+            }
+            uploadStatus.textContent = 'Encrypting (AES-256-GCM)...';
+            uploadBtn.textContent = '🛡️ Encrypting...';
+            try {
+                const secretKey = passwordVal ? passwordVal : window.SpiddyCrypto.generateKey();
+                file = await window.SpiddyCrypto.encryptFile(file, secretKey);
+                if (!passwordVal) {
+                    e2eHashFragment = `#k=${secretKey}`;
+                }
+            } catch (err) {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Web Swing (Upload)';
+                fileInfoEl.textContent = err.message || 'Client-side encryption failed.';
+                return;
+            }
+        }
 
         if (window.showSpiderSenseToast) {
             window.showSpiderSenseToast(`Uploading ${file.name}...`, "SPIDDY DROP");
@@ -330,6 +367,102 @@
             gsap.fromTo(uploadProgress, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' });
         }
 
+        // Try direct Cloudflare R2 presigned upload first; falls back automatically to Django chunked upload
+        try {
+            const presignResp = await fetch('/upload/presign/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    filename: file.name,
+                    file_size: file.size,
+                    content_type: file.type || 'application/octet-stream',
+                }),
+            });
+            const presignData = await presignResp.json();
+            if (presignData.status === 'error') throw new Error(presignData.message);
+
+            if (presignData.status === 'success' && presignData.mode === 'r2') {
+                let completedParts = null;
+
+                if (presignData.multipart) {
+                    completedParts = [];
+                    let uploaded = 0;
+                    for (const part of presignData.part_urls) {
+                        const start = (part.part_number - 1) * presignData.part_size;
+                        const end = Math.min(start + presignData.part_size, file.size);
+                        const slice = file.slice(start, end);
+                        const putResp = await fetch(part.url, { method: 'PUT', body: slice });
+                        if (!putResp.ok) {
+                            await fetch('/upload/abort/', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                                body: JSON.stringify({ object_key: presignData.object_key, upload_id: presignData.upload_id }),
+                            }).catch(() => {});
+                            throw new Error('Direct cloud upload failed on part ' + part.part_number);
+                        }
+                        const etag = putResp.headers.get('ETag') || '';
+                        completedParts.push({ PartNumber: part.part_number, ETag: etag });
+                        uploaded += (end - start);
+                        const percent = Math.round((uploaded / file.size) * 100);
+                        uploadBar.style.width = percent + '%';
+                        uploadPercent.textContent = percent + '%';
+                        uploadStatus.textContent = `${fmtBytes(uploaded)} / ${fmtBytes(file.size)}`;
+                    }
+                } else {
+                    await new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('PUT', presignData.upload_url, true);
+                        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+                        xhr.upload.onprogress = (ev) => {
+                            if (ev.lengthComputable) {
+                                const percent = Math.round((ev.loaded / ev.total) * 100);
+                                uploadBar.style.width = percent + '%';
+                                uploadPercent.textContent = percent + '%';
+                                uploadStatus.textContent = `${fmtBytes(ev.loaded)} / ${fmtBytes(ev.total)}`;
+                            }
+                        };
+                        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('Cloud upload failed'));
+                        xhr.onerror = () => reject(new Error('Cloud upload network error'));
+                        xhr.send(file);
+                    });
+                }
+
+                const completeResp = await fetch('/upload/complete/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        object_key: presignData.object_key,
+                        filename: file.name,
+                        upload_id: presignData.upload_id || null,
+                        parts: completedParts,
+                        expires_hours: parseInt(expiresHours, 10),
+                        one_time: oneTime,
+                        password: passwordVal,
+                    }),
+                });
+                const completeData = await completeResp.json();
+                if (completeData.status !== 'success') throw new Error(completeData.message || 'Upload finalize failed');
+                window.location.href = completeData.redirect_url + e2eHashFragment;
+                return;
+            }
+        } catch (err) {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = 'Web Swing (Upload)';
+            fileInfoEl.textContent = err.message || 'Upload failed. Please try again.';
+            return;
+        }
+
+        // Fallback: Server chunked upload (local storage dev mode)
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        const uploadId = generateUploadId();
         let uploadedBytes = 0;
 
         for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
@@ -376,7 +509,7 @@
                 uploadStatus.textContent = `${fmtBytes(uploadedBytes)} / ${fmtBytes(file.size)}`;
 
                 if (data.status === 'success') {
-                    window.location.href = data.redirect_url;
+                    window.location.href = data.redirect_url + e2eHashFragment;
                     return; // End loop
                 }
 

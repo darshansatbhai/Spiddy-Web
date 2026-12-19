@@ -2,6 +2,8 @@
 Spider-Verse Room views — create/join rooms, messaging, reactions, typing.
 """
 
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -9,6 +11,56 @@ from django.shortcuts import redirect, render
 from ..constants import ALLOWED_REACTION_EMOJIS
 from ..models import Room, RoomMessage
 from ..utils import normalize_reactions, safe_cache_key
+
+
+def _broadcast_room_event(room_code, payload):
+    """Push a real-time event to all WebSocket clients in a room (best-effort)."""
+    try:
+        channel_layer = get_channel_layer()
+        if channel_layer:
+            async_to_sync(channel_layer.group_send)(
+                f'room_{room_code.upper()}',
+                {
+                    'type': 'room_event',
+                    'payload': payload,
+                },
+            )
+    except Exception:
+        pass
+
+
+def _serialize_message(msg, viewer_name=''):
+    file_url = msg.file.url if msg.file else None
+    reply_data = None
+    if msg.reply_to:
+        reply_data = {
+            'id': msg.reply_to.id,
+            'sender_name': msg.reply_to.sender_name,
+            'text': (
+                (msg.reply_to.text_content[:80] + '...')
+                if msg.reply_to.text_content and len(msg.reply_to.text_content) > 80
+                else (msg.reply_to.text_content or '')
+            ),
+            'is_file': bool(msg.reply_to.file),
+            'filename': msg.reply_to.original_filename or '',
+            'is_voice_note': msg.reply_to.is_voice_note,
+            'is_me': bool(viewer_name and msg.reply_to.sender_name == viewer_name),
+        }
+    return {
+        'id': msg.id,
+        'sender_name': msg.sender_name,
+        'avatar': msg.avatar or 'classic',
+        'text_content': msg.text_content,
+        'file_url': file_url,
+        'original_filename': msg.original_filename,
+        'is_voice_note': msg.is_voice_note,
+        'is_deleted': msg.is_deleted,
+        'created_at': msg.created_at.strftime("%I:%M %p"),
+        'is_me': bool(viewer_name and msg.sender_name == viewer_name),
+        'is_system': msg.sender_name == 'System (K.A.R.E.N)',
+        'reply_to': reply_data,
+        'reactions': normalize_reactions(msg.reactions),
+    }
 
 
 def create_room_view(request):
@@ -27,12 +79,13 @@ def create_room_view(request):
         request.session['avatar'] = avatar
 
         # Create a system message welcoming the user
-        RoomMessage.objects.create(
+        welcome = RoomMessage.objects.create(
             room=room,
             sender_name='System (K.A.R.E.N)',
             avatar='karen',
             text_content=f"{sender_name} has created the web room! Share the code {room.code} with your friends."
         )
+        _broadcast_room_event(room.code, {'event': 'new_message', 'message': _serialize_message(welcome)})
 
         return JsonResponse({'status': 'success', 'room_code': room.code})
     return JsonResponse({'status': 'error', 'message': 'Invalid request'})
@@ -60,12 +113,13 @@ def join_room_view(request):
         request.session['sender_name'] = sender_name
         request.session['avatar'] = avatar
 
-        RoomMessage.objects.create(
+        join_msg = RoomMessage.objects.create(
             room=room,
             sender_name='System (K.A.R.E.N)',
             avatar='karen',
             text_content=f"{sender_name} just swung into the room!"
         )
+        _broadcast_room_event(room.code, {'event': 'new_message', 'message': _serialize_message(join_msg)})
 
         return JsonResponse({'status': 'success', 'room_code': room.code})
     return JsonResponse({'status': 'error', 'message': 'Invalid request'})
@@ -133,7 +187,7 @@ def api_send_message(request, room_code):
             except (ValueError, TypeError):
                 reply_msg = None
 
-        RoomMessage.objects.create(
+        msg = RoomMessage.objects.create(
             room=room,
             sender_name=sender_name,
             avatar=avatar,
@@ -147,7 +201,11 @@ def api_send_message(request, room_code):
         # Clear typing cache for this user since they sent the message
         cache.delete(safe_cache_key('typing', room_code, sender_name))
 
-        return JsonResponse({'status': 'success'})
+        # Push real-time message over WebSockets
+        serialized = _serialize_message(msg, viewer_name='')
+        _broadcast_room_event(room_code, {'event': 'new_message', 'message': serialized})
+
+        return JsonResponse({'status': 'success', 'message': _serialize_message(msg, viewer_name=sender_name)})
     return JsonResponse({'status': 'error', 'message': 'Invalid request'})
 
 
@@ -287,7 +345,14 @@ def api_toggle_reaction(request, room_code, message_id):
         msg.reactions = reactions
         msg.save(update_fields=['reactions'])
 
-        return JsonResponse({'status': 'success', 'reactions': normalize_reactions(reactions)})
+        norm_reactions = normalize_reactions(reactions)
+        _broadcast_room_event(room_code, {
+            'event': 'reaction_update',
+            'message_id': msg.id,
+            'reactions': norm_reactions,
+        })
+
+        return JsonResponse({'status': 'success', 'reactions': norm_reactions})
     return JsonResponse({'status': 'error', 'message': 'Invalid request'}, status=405)
 
 
@@ -317,6 +382,12 @@ def api_delete_message(request, room_code, message_id):
         msg.original_filename = None
         msg.reactions = {}
         msg.save(update_fields=['is_deleted', 'text_content', 'file', 'original_filename', 'reactions'])
+
+        _broadcast_room_event(room_code, {
+            'event': 'message_deleted',
+            'message_id': msg.id,
+            'text_content': msg.text_content,
+        })
 
         return JsonResponse({'status': 'success'})
     return JsonResponse({'status': 'error', 'message': 'Invalid request'}, status=405)

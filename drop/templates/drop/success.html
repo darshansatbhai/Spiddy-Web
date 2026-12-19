@@ -55,7 +55,13 @@
 <script>
     let totalSeconds = {{ expires_hours }} * 3600;
     const el = document.getElementById('countdown');
-    const shareUrl = document.getElementById('shareUrl').textContent.trim();
+    const baseShareUrl = document.getElementById('shareUrl').textContent.trim();
+    const shareUrl = window.location.hash && window.location.hash.includes('k=')
+        ? `${baseShareUrl}${window.location.hash}`
+        : baseShareUrl;
+    if (shareUrl !== baseShareUrl) {
+        document.getElementById('shareUrl').textContent = shareUrl;
+    }
     function tick() {
         if (totalSeconds <= 0) { el.textContent = '00:00:00'; return; }
         const h = Math.floor(totalSeconds / 3600);

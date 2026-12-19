@@ -52,9 +52,12 @@ def get_preview_type(filename):
 
 
 def delete_expired(drop):
-    """Remove a drop's backing file from disk and delete the DB row."""
-    if drop.file and os.path.exists(drop.file.path):
-        os.remove(drop.file.path)
+    """Remove a drop's backing file from storage (local or R2) and delete the DB row."""
+    if drop.file:
+        try:
+            drop.file.delete(save=False)
+        except Exception:
+            pass
     drop.delete()
 
 
@@ -98,10 +101,14 @@ def file_info_from_drop(drop):
     remaining_ms = int((drop.get_expiry() - timezone.now()).total_seconds() * 1000)
     name = drop.original_filename or os.path.basename(drop.file.name)
     preview_type = get_preview_type(name)
+    try:
+        file_size = fmt_size(drop.file.size) if drop.file else '0 B'
+    except Exception:
+        file_size = 'Unknown'
     return {
         'pin': drop.pin,
         'name': name,
-        'size': fmt_size(drop.file.size),
+        'size': file_size,
         'expires_ms': remaining_ms,
         'one_time': drop.one_time,
         'has_password': bool(drop.password),

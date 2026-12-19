@@ -1,0 +1,13 @@
+{
+  "name": "spiddy-web-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compiled Tailwind CSS build for SpiddyWeb",
+  "scripts": {
+    "build:css": "tailwindcss -i ./drop/static/drop/css/input.css -o ./drop/static/drop/css/output.css --minify",
+    "watch:css": "tailwindcss -i ./drop/static/drop/css/input.css -o ./drop/static/drop/css/output.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.14"
+  }
+}

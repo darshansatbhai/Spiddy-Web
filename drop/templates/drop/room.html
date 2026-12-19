@@ -95,7 +95,7 @@
             </span>
         </div>
 
-        <div class="flex flex-col gap-2 w-full" id="messagesList">
+        <div class="flex flex-col gap-2 w-full pb-3" id="messagesList">
             <!-- Messages will be injected here -->
         </div>
 
@@ -1318,6 +1318,7 @@
             return;
         }
         if (getDeletedIds().has(Number(msg.id))) return;
+        if (document.getElementById(`msg-container-${msg.id}`)) return;
         
         const div = document.createElement('div');
         div.id = `msg-container-${msg.id}`;
@@ -1325,7 +1326,7 @@
         // System message (centered pill)
         if (msg.is_system) {
             div.className = "w-full flex justify-center my-1.5 transition-all duration-300";
-            div.innerHTML = `<span class="bg-gray-800/80 backdrop-blur-sm text-gray-400 text-[11px] px-3.5 py-1 rounded-full border border-gray-700/50 shadow-sm">${msg.text_content}</span>`;
+            div.innerHTML = `<span class="bg-gray-800/80 backdrop-blur-sm text-gray-400 text-[11px] px-3.5 py-1 rounded-full border border-gray-700/50 shadow-sm text-center max-w-[88%] leading-relaxed">${msg.text_content}</span>`;
             messagesList.appendChild(div);
             return;
         }
@@ -1592,8 +1593,116 @@
         }
     }
     
-    // Initial fetch & poll every 1.5s
+    function handleIncomingMessage(msg) {
+        const wasBottom = isNearBottom();
+        const isFirstLoad = lastMessageId === 0;
+        const isNew = !document.getElementById(`msg-container-${msg.id}`);
+        appendMessage(msg);
+        if (msg.id > lastMessageId) {
+            lastMessageId = msg.id;
+        }
+        const isFromOther = msg.sender_name && msg.sender_name.trim().toLowerCase() !== mySenderName.trim().toLowerCase() && !msg.is_system;
+        if (wasBottom || isFirstLoad || !isFromOther) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        } else if (isNew && isFromOther) {
+            unreadCount += 1;
+            unreadCounterBadge.textContent = unreadCount;
+            unreadCounterBadge.classList.remove('hidden');
+            scrollToBottomBtn.classList.remove('hidden');
+        }
+    }
+
+    let wsClient = null;
+    let pollTimer = null;
+    let typingHideTimer = null;
+    let wsReconnectAttempts = 0;
+
+    function showLiveTypers(names) {
+        if (names && names.length > 0) {
+            typingText.textContent = `${names.join(', ')} is swinging a web...`;
+            typingIndicator.classList.remove('hidden');
+            typingIndicator.classList.add('flex');
+        } else {
+            typingIndicator.classList.add('hidden');
+            typingIndicator.classList.remove('flex');
+        }
+    }
+
+    function startFallbackPolling() {
+        if (pollTimer) return;
+        pollTimer = setInterval(fetchMessages, 3000);
+    }
+
+    function stopFallbackPolling() {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    function connectRoomWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws/room/${roomCode}/`;
+        try {
+            wsClient = new WebSocket(wsUrl);
+        } catch (err) {
+            startFallbackPolling();
+            return;
+        }
+
+        wsClient.onopen = () => {
+            wsReconnectAttempts = 0;
+            stopFallbackPolling();
+            fetchMessages(); // sync any missed messages during reconnect
+        };
+
+        wsClient.onmessage = (e) => {
+            let data;
+            try { data = JSON.parse(e.data); } catch { return; }
+
+            if (data.event === 'new_message' && data.message) {
+                handleIncomingMessage(data.message);
+            } else if (data.event === 'reaction_update') {
+                messagesReactionsData[data.message_id] = data.reactions || {};
+                updateReactionsUI(data.message_id, data.reactions);
+            } else if (data.event === 'message_deleted') {
+                markMessageAsDeletedInUI(data.message_id, data.text_content);
+            } else if (data.event === 'typing' && data.sender_name && data.sender_name !== mySenderName) {
+                showLiveTypers([data.sender_name]);
+                clearTimeout(typingHideTimer);
+                typingHideTimer = setTimeout(() => showLiveTypers([]), 3000);
+            }
+        };
+
+        wsClient.onclose = () => {
+            wsClient = null;
+            startFallbackPolling();
+            if (wsReconnectAttempts < 8) {
+                wsReconnectAttempts += 1;
+                const delay = Math.min(1000 * Math.pow(1.5, wsReconnectAttempts), 15000);
+                setTimeout(connectRoomWebSocket, delay);
+            }
+        };
+
+        wsClient.onerror = () => {
+            if (wsClient) wsClient.close();
+        };
+    }
+
+    // Override typing heartbeat to prefer WebSocket when connected
+    const _origSendTyping = sendTypingHeartbeat;
+    sendTypingHeartbeat = function() {
+        if (wsClient && wsClient.readyState === WebSocket.OPEN) {
+            if (typingDebounceTimer) return;
+            typingDebounceTimer = setTimeout(() => { typingDebounceTimer = null; }, 2000);
+            wsClient.send(JSON.stringify({ type: 'typing', sender_name: mySenderName }));
+        } else {
+            _origSendTyping();
+        }
+    };
+
+    // Initial history sync + real-time WebSocket (falls back to polling automatically if WS unavailable)
     fetchMessages();
-    setInterval(fetchMessages, 1500);
+    connectRoomWebSocket();
 </script>
 {% endblock %}

@@ -158,7 +158,60 @@
 
         try {
             const fetchUrl = `/file/${pin}/download/` + (pwd ? `?password=${encodeURIComponent(pwd)}` : '');
-            const response = await fetch(fetchUrl);
+            const hasHashKey = Boolean(window.SpiddyCrypto && window.SpiddyCrypto.getHashKey());
+
+            // Check if file is large & not using E2E link key — use native browser download
+            // (avoids mobile RAM crashes on 500MB–2GB files and cross-origin R2 CORS blocks)
+            const fileSizeText = "{{ file_info.size|escapejs }}";
+            const sizeMatch = fileSizeText.match(/([\d.]+)\s*MB/i);
+            const isLargeFile = Boolean(sizeMatch && parseFloat(sizeMatch[1]) > 250);
+
+            if (isLargeFile && !hasHashKey && !pwd) {
+                const a = document.createElement('a');
+                a.href = fetchUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+                progressBytes.textContent = 'Downloading via browser...';
+                downloadSpeed.textContent = 'Direct Stream';
+                if (isOneTime) {
+                    dissolveMsg.classList.remove('hidden');
+                    btn.textContent = '💥 File Dissolved (One-Time)';
+                    btn.disabled = true;
+                } else {
+                    successMsg.classList.remove('hidden');
+                    btn.textContent = '⬇️ Download Again';
+                    btn.disabled = false;
+                }
+                return;
+            }
+
+            let response;
+            try {
+                response = await fetch(fetchUrl);
+            } catch (networkErr) {
+                // If cross-origin fetch fails (e.g. R2 CORS on redirect) and not E2E link, fall back to native download
+                if (!hasHashKey) {
+                    const a = document.createElement('a');
+                    a.href = fetchUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressBytes.textContent = 'Direct download started';
+                    downloadSpeed.textContent = 'Direct Stream';
+                    successMsg.classList.remove('hidden');
+                    btn.textContent = isOneTime ? '💥 One-Time Started' : '⬇️ Download Again';
+                    btn.disabled = isOneTime;
+                    return;
+                }
+                throw networkErr;
+            }
             if (!response.ok) {
                 if (response.status === 403) throw new Error('Incorrect password.');
                 if (response.status === 410) throw new Error('File has expired or was already downloaded.');
@@ -189,7 +242,18 @@
                 progressBytes.textContent = `${fmtBytes(received)} / ${fmtBytes(contentLength || received)}`;
             }
 
-            const blob = new Blob(chunks);
+            let blob = new Blob(chunks);
+
+            // Auto-decrypt if file has Stark Industries E2E header (SPDYENC1)
+            if (window.SpiddyCrypto && window.SpiddyCrypto.isSupported()) {
+                const headerBuf = await blob.slice(0, 64).arrayBuffer();
+                if (window.SpiddyCrypto.isEncryptedBuffer(headerBuf)) {
+                    btn.textContent = '🛡️ Decrypting...';
+                    const secretKey = pwd || window.SpiddyCrypto.getHashKey();
+                    blob = await window.SpiddyCrypto.decryptBlob(blob, secretKey);
+                }
+            }
+
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = filename;

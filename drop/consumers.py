@@ -44,3 +44,46 @@ class SignalingConsumer(AsyncWebsocketConsumer):
         if self.channel_name != sender_channel_name:
             # Send message to WebSocket
             await self.send(text_data=json.dumps(message))
+
+
+class RoomConsumer(AsyncWebsocketConsumer):
+    """Real-time WebSocket consumer for Spider-Verse Rooms."""
+
+    async def connect(self):
+        self.room_code = self.scope['url_route']['kwargs']['room_code'].upper()
+        self.room_group_name = f'room_{self.room_code}'
+
+        await self.channel_layer.group_add(
+            self.room_group_name,
+            self.channel_name,
+        )
+        await self.accept()
+
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(
+            self.room_group_name,
+            self.channel_name,
+        )
+
+    async def receive(self, text_data):
+        try:
+            data = json.loads(text_data or '{}')
+        except json.JSONDecodeError:
+            return
+
+        if data.get('type') == 'typing':
+            sender_name = str(data.get('sender_name', '')).strip()[:50]
+            if sender_name:
+                await self.channel_layer.group_send(
+                    self.room_group_name,
+                    {
+                        'type': 'room_event',
+                        'payload': {
+                            'event': 'typing',
+                            'sender_name': sender_name,
+                        },
+                    },
+                )
+
+    async def room_event(self, event):
+        await self.send(text_data=json.dumps(event['payload']))

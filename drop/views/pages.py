@@ -15,11 +15,18 @@ from ..models import FileDrop
 from ..utils import delete_expired, fmt_size, get_client_ip
 
 
+def _safe_file_size(drop):
+    try:
+        return drop.file.size if drop.file else 0
+    except Exception:
+        return 0
+
+
 def home_view(request):
     drops = list(FileDrop.objects.all())
     stats = FileDrop.objects.aggregate(total_files=Count('id'))
     active_count = sum(1 for drop in drops if not drop.is_expired())
-    total_bytes = sum(drop.file.size for drop in drops if drop.file)
+    total_bytes = sum(_safe_file_size(drop) for drop in drops)
     return render(request, 'drop/home.html', {
         'stats': {
             'active_files': active_count,
@@ -82,8 +89,8 @@ def hq_view(request):
             purged_count += 1
         return redirect('hq')
 
-    total_bytes = sum(d.file.size for d in drops if d.file)
-    active_bytes = sum(d.file.size for d in active_drops if d.file)
+    total_bytes = sum(_safe_file_size(d) for d in drops)
+    active_bytes = sum(_safe_file_size(d) for d in active_drops)
 
     # Extension breakdown
     ext_counts = {}
