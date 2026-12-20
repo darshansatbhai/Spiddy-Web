@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Spider-Verse Room: {{ room.code }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block body_class %}{% endblock %}
 {% block floating_tab_bar %}{% endblock %}
@@ -12,7 +13,7 @@
 <nav class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 py-3 flex items-center justify-between"
     style="background:rgba(15,15,19,0.94); backdrop-filter:blur(14px); border-bottom:1px solid rgba(226,54,54,0.25);">
     <a href="{% url 'home' %}" class="flex items-center gap-2">
-        <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" class="h-9 object-contain drop-shadow-[0_0_8px_rgba(226,54,54,0.8)]">
+        <img src="{% static 'drop/images/spiderman.webp' %}" alt="Spider-Man" class="h-9 object-contain drop-shadow-[0_0_8px_rgba(226,54,54,0.8)]">
         <span class="spidey-title text-3xl text-white tracking-wide">SPIDDY</span>
     </a>
     
@@ -89,7 +90,7 @@
 
     <!-- Chat Messages Container -->
     <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 flex flex-col gap-2 custom-scrollbar relative" id="chatContainer"
-        style="background: radial-gradient(circle at center, rgba(30,15,20,0.85) 0%, rgba(10,10,14,0.98) 100%), url('https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png') center/35% no-repeat; background-blend-mode: overlay;">
+        style="background: radial-gradient(circle at center, rgba(30,15,20,0.85) 0%, rgba(10,10,14,0.98) 100%), url('{% static 'drop/images/spiderman.webp' %}') center/35% no-repeat; background-blend-mode: overlay;">
         
         <!-- Welcome banner -->
         <div class="self-center my-2 text-center">

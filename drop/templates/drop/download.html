@@ -3,6 +3,9 @@
 
 {% block title %}Receive File — Enter 6-Digit Secret PIN | SPIDDY Web Drop{% endblock %}
 {% block meta_description %}Enter your 6-digit secret PIN or passcode to download your encrypted temporary file before auto self-destruction.{% endblock %}
+{% block meta_robots %}{% if file_info %}noindex, nofollow{% else %}index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1{% endif %}{% endblock %}
+{% block og_title %}Receive File by 6-Digit PIN — SPIDDY Web Drop{% endblock %}
+{% block og_description %}Unlock, preview inline, and download your temporary shared file before it self-destructs.{% endblock %}
 {% block meta_keywords %}download file with PIN, enter 6 digit pin file receive, secret pin file download, encrypted file receiver, temporary file download{% endblock %}
 
 {% block content %}
@@ -11,7 +14,7 @@
 <div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
     <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
-        <img src="{% static 'drop/images/spiderman.png' %}" alt="Spider-Man" 
+        <img src="{% static 'drop/images/spiderman.webp' %}" alt="Spider-Man" 
              class="h-12 sm:h-14 object-contain">
         <div class="text-left">
             <h1 class="text-lg sm:text-xl font-bold text-[#F4F1EA] leading-tight">Web Caught</h1>
@@ -351,7 +354,7 @@
 <div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
     <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
-        <img src="{% static 'drop/images/spiderman.png' %}" alt="Spider-Man" 
+        <img src="{% static 'drop/images/spiderman.webp' %}" alt="Spider-Man" 
              class="h-12 sm:h-14 object-contain">
         <div class="text-left">
             <h1 class="text-lg sm:text-xl font-bold text-[#F4F1EA] leading-tight">Catch the Web</h1>

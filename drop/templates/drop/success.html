@@ -1,4 +1,8 @@
 {% extends 'drop/base.html' %}
+{% load static %}
+
+{% block title %}Upload Complete — Share Your 6-Digit PIN | SPIDDY Web Drop{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <div class="spidey-card web-panel p-8 text-center" data-page-hero data-page-card>
@@ -77,7 +81,7 @@
         width: 180,
         height: 180,
         data: shareUrl,
-        image: "https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png",
+        image: "{% static 'drop/images/spiderman.webp' %}",
         dotsOptions: {
             color: "#e23636",
             type: "rounded"

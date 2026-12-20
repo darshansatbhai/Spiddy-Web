@@ -3,7 +3,8 @@ SEO views — robots.txt and sitemap.xml.
 """
 
 from django.http import HttpResponse
-from django.utils import timezone
+
+LAST_UPDATED = "2026-12-20"
 
 
 def robots_txt_view(request):
@@ -14,6 +15,7 @@ Disallow: /hq/
 Disallow: /room/
 Disallow: /get/
 Disallow: /file/
+Disallow: /upload/success/
 
 Sitemap: https://spiddy-web.vercel.app/sitemap.xml
 """
@@ -21,55 +23,66 @@ Sitemap: https://spiddy-web.vercel.app/sitemap.xml
 
 
 def sitemap_xml_view(request):
-    """SEO Dynamic Sitemap.xml handler with fresh lastmod timestamps"""
-    today = timezone.now().strftime('%Y-%m-%d')
+    """SEO Sitemap.xml with accurate lastmod timestamps"""
     content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://spiddy-web.vercel.app/</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>{LAST_UPDATED}</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://spiddy-web.vercel.app/upload/</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>{LAST_UPDATED}</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://spiddy-web.vercel.app/receive/</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>{LAST_UPDATED}</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://spiddy-web.vercel.app/docs/</loc>
-    <lastmod>{today}</lastmod>
+    <loc>https://spiddy-web.vercel.app/slinger/</loc>
+    <lastmod>{LAST_UPDATED}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://spiddy-web.vercel.app/security/</loc>
-    <lastmod>{today}</lastmod>
+    <lastmod>{LAST_UPDATED}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://spiddy-web.vercel.app/docs/</loc>
+    <lastmod>{LAST_UPDATED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://spiddy-web.vercel.app/privacy/</loc>
-    <lastmod>{today}</lastmod>
+    <lastmod>{LAST_UPDATED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://spiddy-web.vercel.app/terms/</loc>
-    <lastmod>{today}</lastmod>
+    <lastmod>{LAST_UPDATED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://spiddy-web.vercel.app/dmca/</loc>
+    <lastmod>{LAST_UPDATED}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://spiddy-web.vercel.app/contact/</loc>
-    <lastmod>{today}</lastmod>
+    <lastmod>{LAST_UPDATED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

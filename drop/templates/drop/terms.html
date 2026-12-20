@@ -1,11 +1,16 @@
 {% extends 'drop/base.html' %}
 
+{% block title %}Terms of Service — SPIDDY Web Drop{% endblock %}
+{% block meta_description %}Terms of Service and acceptable use rules for temporary file sharing on Spiddy Web Drop.{% endblock %}
+{% block og_title %}Terms of Service — SPIDDY Web Drop{% endblock %}
+{% block og_description %}Terms and acceptable use policy for Spiddy Web Drop.{% endblock %}
+
 {% block main_class %}w-full max-w-2xl{% endblock %}
 
 {% block content %}
 <div class="spidey-card p-8 mb-12">
 
-    <h2 class="text-3xl spidey-title text-white mb-1">Terms of Service</h2>
+    <h1 class="text-3xl spidey-title text-white mb-1">Terms of Service</h1>
     <p class="text-gray-600 text-xs mb-8 uppercase tracking-widest">Last updated: August 2026</p>
 
     <div class="space-y-8 text-gray-300 text-sm leading-relaxed">
@@ -22,8 +27,8 @@
             <h3 class="text-white font-bold text-base mb-2 flex items-center gap-2">
                 <span class="text-red-400">02.</span> What SpiddyWeb does
             </h3>
-            <p>SpiddyWeb allows you to upload a file (up to 50MB), receive a 6-digit PIN, and share that PIN so someone
-                else can download the file within 24 hours. After 24 hours, the file is permanently deleted. No
+            <p>SpiddyWeb allows you to upload files (up to 2GB), receive a 6-digit PIN, and share that PIN so someone
+                else can download the file before expiry. After expiry (or one-time download), the file is permanently deleted. No
                 accounts. No history. No recovery.</p>
         </section>
 
