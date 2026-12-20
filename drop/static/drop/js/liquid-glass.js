@@ -155,6 +155,7 @@
 
         // Scrub / swipe state
         var isScrubbing = false;
+        var hasCaptured = false;
         var scrubPointerId = null;
         var scrubStartX = 0;
         var scrubMoved = false;
@@ -296,10 +297,16 @@
             if (scrubPointerId !== null && e.pointerId !== scrubPointerId) return;
 
             var delta = Math.abs(e.clientX - scrubStartX);
-            if (delta > 8) {
+            if (delta > 10) {
                 scrubMoved = true;
                 bar.classList.add('is-scrubbing');
+                // Capture pointer ONLY once user actually starts swiping — never steal simple taps!
+                if (!hasCaptured) {
+                    hasCaptured = true;
+                    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+                }
             }
+            if (!scrubMoved) return;
 
             // Magnetically glide the pill directly under the finger / cursor
             var over = findTabAtClientX(e.clientX);
@@ -327,16 +334,15 @@
         bar.addEventListener('pointerdown', function (e) {
             if (e.button && e.button !== 0) return;
             isScrubbing = true;
+            hasCaptured = false;
             scrubPointerId = e.pointerId;
             scrubStartX = e.clientX;
             scrubMoved = false;
             scrubTab = findTabAtClientX(e.clientX);
             if (scrubTab) {
                 moveLensTo(scrubTab, false);
-                setVisualActive(scrubTab);
                 triggerHaptic('dragStart', bar);
             }
-            try { bar.setPointerCapture(e.pointerId); } catch (err) {}
         });
 
         function finishScrub(e) {
@@ -344,7 +350,10 @@
             if (scrubPointerId !== null && e.pointerId !== scrubPointerId) return;
             isScrubbing = false;
             bar.classList.remove('is-scrubbing');
-            try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+            if (hasCaptured) {
+                hasCaptured = false;
+                try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
             scrubPointerId = null;
 
             var target = findTabAtClientX(e.clientX) || scrubTab;
@@ -359,7 +368,7 @@
                     triggerHaptic('snapBack', bar);
                 }
             } else {
-                // Short tap handled by normal click (with haptic)
+                // Clean tap: native click on <a> / <button> handles navigation immediately!
                 if (target) moveLensTo(target, false);
             }
             scrubMoved = false;
