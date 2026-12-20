@@ -732,6 +732,216 @@
         return controller;
     }
 
+    // ========================================================================
+    // 3. ON-SCROLL ANIMATIONS, PROGRESS BAR, PARALLAX & HEAVY SCROLL HAPTICS
+    // ========================================================================
+    function initScrollFX() {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 3a. Top Scroll Progress Hairline Bar
+        var progBar = null;
+        if (!document.getElementById('spiddyScrollProgress')) {
+            var progWrap = document.createElement('div');
+            progWrap.id = 'spiddyScrollProgress';
+            progWrap.className = 'spiddy-scroll-progress';
+            progWrap.setAttribute('aria-hidden', 'true');
+            progBar = document.createElement('div');
+            progBar.className = 'spiddy-scroll-progress-bar';
+            progWrap.appendChild(progBar);
+            document.body.appendChild(progWrap);
+        } else {
+            progBar = document.querySelector('#spiddyScrollProgress .spiddy-scroll-progress-bar');
+        }
+
+        function flashBumpUI() {
+            if (progBar) {
+                progBar.classList.add('is-bump');
+                clearTimeout(flashBumpUI._t1);
+                flashBumpUI._t1 = setTimeout(function () {
+                    progBar.classList.remove('is-bump');
+                }, 170);
+            }
+            var tabWrap = document.querySelector('.lg-tabbar-wrap');
+            if (tabWrap) {
+                tabWrap.classList.add('is-scroll-bump');
+                clearTimeout(flashBumpUI._t2);
+                flashBumpUI._t2 = setTimeout(function () {
+                    tabWrap.classList.remove('is-scroll-bump');
+                }, 190);
+            }
+        }
+
+        // 3b. Staggered Scroll Reveal via IntersectionObserver (fast, crisp, zero lag)
+        var animTargets = [];
+        var heroEls = Array.prototype.slice.call(document.querySelectorAll('[data-page-hero] [data-reveal]'));
+        var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+        var groups = Array.prototype.slice.call(document.querySelectorAll('[data-stagger-group]'));
+        var sections = Array.prototype.slice.call(document.querySelectorAll('main section, footer'));
+
+        // Immediately animate above-the-fold hero elements with smooth stagger
+        heroEls.forEach(function (el, i) {
+            if (reduced) return;
+            el.classList.add('spiddy-anim-ready');
+            el.style.setProperty('--spiddy-delay', Math.min(i * 65, 360) + 'ms');
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    el.classList.add('spiddy-anim-in');
+                });
+            });
+        });
+
+        // Tag non-hero reveal elements
+        revealEls.forEach(function (el) {
+            if (reduced) return;
+            if (el.closest('[data-page-hero]') || el.closest('nav')) return;
+            el.classList.add('spiddy-anim-ready');
+            el.style.setProperty('--spiddy-delay', '0ms');
+            animTargets.push(el);
+        });
+
+        // Tag stagger-group children (cards)
+        groups.forEach(function (group) {
+            if (reduced) return;
+            var children = Array.prototype.slice.call(group.querySelectorAll('[data-page-card], :scope > *'));
+            var inHero = Boolean(group.closest('[data-page-hero]'));
+            children.forEach(function (child, i) {
+                child.classList.add('spiddy-anim-ready');
+                child.style.setProperty('--spiddy-delay', Math.min(i * 60, 360) + 'ms');
+                if (inHero) {
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            child.classList.add('spiddy-anim-in');
+                        });
+                    });
+                } else {
+                    animTargets.push(child);
+                }
+            });
+        });
+
+        if ('IntersectionObserver' in window) {
+            // Reveal observer (re-animates crisply when entering viewport!)
+            var revealIO = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('spiddy-anim-in');
+                    } else if (entry.boundingClientRect.top > window.innerHeight * 0.92) {
+                        // Reset only elements below the fold so scrolling down always replays smoothly
+                        entry.target.classList.remove('spiddy-anim-in');
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+            animTargets.forEach(function (el) {
+                // If already visible on load, reveal immediately
+                var r = el.getBoundingClientRect();
+                if (r.top < window.innerHeight * 0.95) {
+                    requestAnimationFrame(function () { el.classList.add('spiddy-anim-in'); });
+                }
+                revealIO.observe(el);
+            });
+
+            // Section divider draw + STRONG section-crossing scroll haptic!
+            var lastSectionEl = null;
+            var lastSectionHapticAt = 0;
+            var secIO = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('spiddy-sec-in');
+                        var now = performance.now();
+                        if (entry.target !== lastSectionEl && window.scrollY > 40 && now - lastSectionHapticAt > 260) {
+                            lastSectionEl = entry.target;
+                            lastSectionHapticAt = now;
+                            triggerHaptic([38, 16, 48]);
+                            flashBumpUI();
+                        }
+                    }
+                });
+            }, { threshold: 0.25 });
+
+            sections.forEach(function (s) { secIO.observe(s); });
+        } else {
+            animTargets.forEach(function (el) { el.classList.add('spiddy-anim-in'); });
+            sections.forEach(function (s) { s.classList.add('spiddy-sec-in'); });
+        }
+
+        // 3c. Continuous Scroll Progress + Parallax + Scroll Detent & End-Stop Haptics
+        var lastScrollY = window.scrollY || 0;
+        var lastDetentBucket = Math.floor(lastScrollY / 220);
+        var hitTop = lastScrollY <= 2;
+        var hitBottom = false;
+        var scrollRaf = null;
+        var scrollIdleTimer = null;
+        var tabWrapEl = document.querySelector('.lg-tabbar-wrap');
+        var heroCardImg = document.querySelector('[data-page-hero] .md\\:flex img');
+
+        function updateOnScroll() {
+            scrollRaf = null;
+            var y = window.scrollY || 0;
+            var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            var pct = Math.max(0, Math.min(100, (y / docH) * 100));
+
+            if (progBar) {
+                progBar.style.width = pct.toFixed(2) + '%';
+            }
+
+            // Gentle hero parallax depth on desktop
+            if (!reduced && heroCardImg && y < 700) {
+                var shift = y * 0.14;
+                var scale = 1 - Math.min(y / 2800, 0.08);
+                heroCardImg.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0) scale(' + scale.toFixed(3) + ')';
+            }
+
+            // Reactive floating tab bar micro-dip when scrolling down fast
+            var dy = y - lastScrollY;
+            if (tabWrapEl && Math.abs(dy) > 4) {
+                if (dy > 0 && y > 60) {
+                    tabWrapEl.classList.add('is-scroll-down');
+                } else {
+                    tabWrapEl.classList.remove('is-scroll-down');
+                }
+                clearTimeout(scrollIdleTimer);
+                scrollIdleTimer = setTimeout(function () {
+                    tabWrapEl.classList.remove('is-scroll-down');
+                }, 190);
+            }
+
+            // Mechanical dial detent haptic every ~220px of scrolling
+            var bucket = Math.floor(y / 220);
+            if (bucket !== lastDetentBucket && Math.abs(dy) > 2) {
+                lastDetentBucket = bucket;
+                triggerHaptic(22);
+                flashBumpUI();
+            }
+
+            // Solid end-stop haptic at very top / bottom of page
+            if (y <= 2 && !hitTop) {
+                hitTop = true;
+                triggerHaptic([42, 18, 56]);
+                flashBumpUI();
+            } else if (y > 24) {
+                hitTop = false;
+            }
+            if (docH > 120 && y >= docH - 6 && !hitBottom) {
+                hitBottom = true;
+                triggerHaptic([48, 20, 62]);
+                flashBumpUI();
+            } else if (y < docH - 40) {
+                hitBottom = false;
+            }
+
+            lastScrollY = y;
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!scrollRaf) {
+                scrollRaf = requestAnimationFrame(updateOnScroll);
+            }
+        }, { passive: true });
+
+        updateOnScroll();
+    }
+
     // Global sensitive haptic listener on buttons, links, checkboxes & inputs
     function initGlobalHaptics() {
         document.addEventListener('pointerdown', function (e) {
@@ -753,6 +963,7 @@
     window.SpiddyLiquidGlass = {
         initTabBar: initLiquidTabBar,
         initSlide: createSlideController,
+        initScrollFX: initScrollFX,
         haptic: triggerHaptic,
     };
 
@@ -760,6 +971,7 @@
         ensureIosTapticSwitch();
         initLiquidTabBar();
         initGlobalHaptics();
+        initScrollFX();
     }
 
     if (document.readyState === 'loading') {

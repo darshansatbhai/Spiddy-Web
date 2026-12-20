@@ -110,10 +110,10 @@
     {% else %}
     <script src="https://cdn.tailwindcss.com"></script>
     {% endif %}
-    <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}">
+    <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}?v=3">
     <script src="{% static 'drop/js/crypto.js' %}"></script>
-    <script src="{% static 'drop/js/liquid-glass.js' %}"></script>
-    <script src="{% static 'drop/js/tour.js' %}" defer></script>
+    <script src="{% static 'drop/js/liquid-glass.js' %}?v=3"></script>
+    <script src="{% static 'drop/js/tour.js' %}?v=3" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <style>
@@ -221,10 +221,10 @@
             box-shadow: 0 6px 20px rgba(81, 140, 202, 0.6);
         }
 
-        /* Reveal animation defaults */
+        /* Reveal animation defaults (driven smoothly by liquid-glass.js Scroll FX) */
         [data-reveal],
         [data-stagger-group]>* {
-            transition: opacity 0.5s ease, transform 0.5s ease;
+            will-change: transform, opacity;
         }
 
         /* Comic Bubble Style */
@@ -575,42 +575,8 @@
                       .to(spider, { opacity: 0, duration: 0.2 }, "-=0.2");
                 }
 
-                // Reveal Animations
-                gsap.utils.toArray('[data-reveal]').forEach(elem => {
-                    if (window.ScrollTrigger) {
-                        gsap.fromTo(elem, 
-                            { opacity: 0, y: 40 },
-                            { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: elem, start: "top 90%" } }
-                        );
-                    } else {
-                        gsap.to(elem, { opacity: 1, y: 0, duration: 0.6 });
-                    }
-                });
-
-                gsap.utils.toArray('[data-stagger-group]').forEach(group => {
-                    const cards = group.querySelectorAll('[data-page-card], :scope > *');
-                    if (window.ScrollTrigger) {
-                        gsap.fromTo(cards, 
-                            { opacity: 0, y: 60, scale: 0.95 },
-                            { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.15, ease: "back.out(1.5)", scrollTrigger: { trigger: group, start: "top 85%" } }
-                        );
-                    } else {
-                        gsap.to(cards, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1 });
-                    }
-                });
-
-                const heroElements = document.querySelectorAll('[data-page-hero] [data-reveal]');
-                if (heroElements.length > 0) {
-                    gsap.fromTo(heroElements, 
-                        { opacity: 0, y: 30 },
-                        { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }
-                    );
-                }
-
-
-
-
-
+                // Note: On-scroll reveal animations & scroll haptics are handled smoothly by
+                // liquid-glass.js (IntersectionObserver + scroll-linked physics — zero transition lag).
                 document.querySelectorAll('.web-panel').forEach((panel) => {
                     const shine = panel.querySelector('.shine-layer');
                     panel.addEventListener('mouseenter', () => {
