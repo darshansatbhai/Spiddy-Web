@@ -71,7 +71,7 @@
                     target: '#lgTabBar',
                     badge: 'PRO TIP',
                     title: 'Swipe the Glass Bar',
-                    text: 'Hold and swipe left or right across Rooms, Upload & Download for instant switching with heavy haptic bumps.',
+                    text: 'Hold and swipe left or right across Home, Rooms, Upload & Download for instant switching with heavy haptic bumps.',
                 },
             ];
         }
@@ -90,7 +90,7 @@
                         target: '#lgTabBar',
                         badge: 'PRO TIP',
                         title: 'Swipe the Glass Bar',
-                        text: 'Hold and swipe left or right across Rooms, Upload & Download anytime.',
+                        text: 'Hold and swipe left or right across Home, Rooms, Upload & Download anytime.',
                     },
                 ];
             }
@@ -134,7 +134,7 @@
                 target: '#lgTabBar',
                 badge: 'NAVIGATION',
                 title: 'Floating Liquid Glass Bar',
-                text: 'Tap — or hold & swipe left/right — across Rooms, Upload & Download. Every tab gives a strong haptic bump!',
+                text: 'Tap — or hold & swipe left/right — across Home, Rooms, Upload & Download. Every tab gives a strong haptic bump!',
             },
             {
                 target: '#lgTabBar [data-tab="upload"]',

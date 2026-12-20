@@ -19,19 +19,24 @@
 
     <!-- Open Graph / Facebook / WhatsApp Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SPIDDY Web Drop — Fast Anonymous File Sharing with Secret PIN">
-    <meta property="og:description" content="Send files up to 2GB instantly with secret 6-digit PINs and real-time Spider-Verse chat rooms. Zero logs, auto self-destructs. Built by Darshan Satbhai.">
+    <meta property="og:title" content="{% block og_title %}SPIDDY Web Drop — Fast Anonymous File Sharing with Secret PIN{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Send files up to 2GB instantly with secret 6-digit PINs and real-time Spider-Verse chat rooms. Zero logs, auto self-destructs. Built by Darshan Satbhai.{% endblock %}">
     <meta property="og:url" content="https://spiddy-web.vercel.app{{ request.path }}">
     <meta property="og:site_name" content="Spiddy Web Drop">
-    <meta property="og:image" content="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png">
-    <meta property="og:image:alt" content="Spiddy Web Drop - Anonymous File Sharing Logo">
+    <meta property="og:image" content="https://spiddy-web.vercel.app/static/drop/images/og-preview.jpg">
+    <meta property="og:image:secure_url" content="https://spiddy-web.vercel.app/static/drop/images/og-preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Spiddy Web Drop — Fast Anonymous 2GB File Sharing with Secret 6-Digit PIN">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SPIDDY Web Drop — Anonymous PIN File Transfer">
-    <meta name="twitter:description" content="Fast, encrypted 2GB file sharing with 6-digit PIN & Spider-Verse chat rooms. No signup needed. Created by Darshan Satbhai.">
+    <meta name="twitter:title" content="{% block twitter_title %}SPIDDY Web Drop — Anonymous PIN File Transfer{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Fast, encrypted 2GB file sharing with 6-digit PIN & Spider-Verse chat rooms. No signup needed. Created by Darshan Satbhai.{% endblock %}">
     <meta name="twitter:creator" content="@Satbhai444">
-    <meta name="twitter:image" content="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png">
+    <meta name="twitter:image" content="https://spiddy-web.vercel.app/static/drop/images/og-preview.jpg">
+    <meta name="twitter:image:alt" content="Spiddy Web Drop — Fast Anonymous File Sharing">
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://spiddy-web.vercel.app{{ request.path }}">
@@ -110,10 +115,10 @@
     {% else %}
     <script src="https://cdn.tailwindcss.com"></script>
     {% endif %}
-    <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}?v=4">
     <script src="{% static 'drop/js/crypto.js' %}"></script>
-    <script src="{% static 'drop/js/liquid-glass.js' %}?v=3"></script>
-    <script src="{% static 'drop/js/tour.js' %}?v=3" defer></script>
+    <script src="{% static 'drop/js/liquid-glass.js' %}?v=4"></script>
+    <script src="{% static 'drop/js/tour.js' %}?v=4" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <style>
@@ -695,15 +700,26 @@
         </defs>
     </svg>
 
-    <!-- Floating Liquid Glass Tab Bar (Rooms / Upload / Download) -->
+    <!-- Floating Liquid Glass Tab Bar (Home / Rooms / Upload / Download) -->
     <div class="lg-tabbar-wrap">
         <nav id="lgTabBar" class="lg-tabbar" role="tablist" aria-label="Main navigation">
             <div class="lg-tabbar-refract" aria-hidden="true"></div>
             <div class="lg-lens" aria-hidden="true"></div>
 
+            <a href="{% url 'home' %}" role="tab"
+                class="lg-tab {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}"
+                data-tab="home" data-tint="home"
+                aria-selected="{% if request.resolver_match.url_name == 'home' %}true{% else %}false{% endif %}">
+                <svg class="lg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"/>
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                </svg>
+                <span>Home</span>
+            </a>
+
             <button type="button" role="tab" onclick="openRoomModal()"
-                class="lg-tab cta-btn" data-tab="rooms" data-tint="rooms"
-                aria-selected="false" data-spidey-msg="Spider-Verse Room!">
+                class="lg-tab" data-tab="rooms" data-tint="rooms"
+                aria-selected="false">
                 <svg class="lg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="9"/>
                     <path d="M3.6 9h16.8M3.6 15h16.8"/>

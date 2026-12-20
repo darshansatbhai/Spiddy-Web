@@ -219,6 +219,14 @@ body.has-floating-tabs #pwaInstallBanner {
 }
 
 /* Per-tab lens tint accents */
+.lg-lens[data-tint="home"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(226, 232, 240, 0.18) 55%, rgba(255, 255, 255, 0.08));
+    box-shadow:
+        0 6px 22px rgba(255, 255, 255, 0.18),
+        inset 0 2px 6px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.22);
+}
+
 .lg-lens[data-tint="rooms"] {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(168, 85, 247, 0.20) 55%, rgba(255, 255, 255, 0.08));
     box-shadow:
@@ -298,18 +306,18 @@ body.has-floating-tabs #pwaInstallBanner {
 
 @media (max-width: 480px) {
     .lg-tabbar {
-        padding: 5px;
-        gap: 2px;
+        padding: 4px;
+        gap: 1px;
     }
     .lg-tab {
-        padding: 10px 14px;
-        font-size: 11px;
-        gap: 5px;
-        letter-spacing: 0.03em;
+        padding: 9px 10px;
+        font-size: 10px;
+        gap: 4px;
+        letter-spacing: 0.02em;
     }
     .lg-tab-icon {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
     }
 }
 
