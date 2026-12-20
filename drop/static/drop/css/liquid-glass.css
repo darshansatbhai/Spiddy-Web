@@ -6,25 +6,23 @@
    ============================================================================ */
 
 :root {
-    --lg-red: #E23636;
-    --lg-blue: #518CCA;
-    --lg-glass-bg: rgba(18, 20, 28, 0.44);
-    --lg-glass-bg-hover: rgba(24, 27, 38, 0.56);
-    --lg-border-top: rgba(255, 255, 255, 0.34);
-    --lg-border-side: rgba(255, 255, 255, 0.14);
-    --lg-border-bottom: rgba(255, 255, 255, 0.10);
+    --lg-red: #E11D2E;
+    --lg-blue: #3B82C4;
+    --lg-glass-bg: rgba(18, 18, 21, 0.62);
+    --lg-glass-bg-hover: rgba(24, 24, 28, 0.72);
+    --lg-border-top: rgba(244, 241, 234, 0.28);
+    --lg-border-side: rgba(244, 241, 234, 0.12);
+    --lg-border-bottom: rgba(244, 241, 234, 0.08);
     --lg-lens-bg: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(255, 255, 255, 0.10) 48%,
-        rgba(255, 255, 255, 0.06) 100%
+        rgba(244, 241, 234, 0.22) 0%,
+        rgba(244, 241, 234, 0.10) 52%,
+        rgba(244, 241, 234, 0.06) 100%
     );
     --lg-shadow-shell:
-        0 18px 46px -8px rgba(0, 0, 0, 0.65),
-        0 4px 14px rgba(0, 0, 0, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.36),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 0 22px rgba(255, 255, 255, 0.05);
+        0 18px 42px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(244, 241, 234, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* Give page body clearance so floating tab bar never covers footer content */
@@ -136,7 +134,7 @@ body.has-floating-tabs #pwaInstallBanner {
     opacity: 0.9;
 }
 
-/* Subtle bottom chromatic rim */
+/* Subtle bottom neutral rim (zero rainbow gradient) */
 .lg-tabbar::after {
     content: "";
     position: absolute;
@@ -144,17 +142,9 @@ body.has-floating-tabs #pwaInstallBanner {
     border-radius: inherit;
     pointer-events: none;
     z-index: 0;
-    border: 1px solid transparent;
-    background: linear-gradient(
-        90deg,
-        rgba(226, 54, 54, 0.28),
-        rgba(255, 255, 255, 0.16),
-        rgba(81, 140, 202, 0.28)
-    ) border-box;
-    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.55;
+    border: 1px solid rgba(244, 241, 234, 0.08);
+    background: none;
+    opacity: 1;
 }
 
 /* Optical SVG refraction plate (applies displacement to backdrop only, never text) */
@@ -218,37 +208,30 @@ body.has-floating-tabs #pwaInstallBanner {
     pointer-events: none;
 }
 
-/* Per-tab lens tint accents */
-.lg-lens[data-tint="home"] {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(226, 232, 240, 0.18) 55%, rgba(255, 255, 255, 0.08));
-    box-shadow:
-        0 6px 22px rgba(255, 255, 255, 0.18),
-        inset 0 2px 6px rgba(255, 255, 255, 0.48),
-        inset 0 -3px 10px rgba(0, 0, 0, 0.22);
-}
-
+/* Per-tab lens tint accents (clean optical restraint: bone, crimson, steel) */
+.lg-lens[data-tint="home"],
 .lg-lens[data-tint="rooms"] {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(168, 85, 247, 0.20) 55%, rgba(255, 255, 255, 0.08));
+    background: linear-gradient(180deg, rgba(244, 241, 234, 0.28), rgba(244, 241, 234, 0.14) 55%, rgba(244, 241, 234, 0.08));
     box-shadow:
-        0 6px 22px rgba(168, 85, 247, 0.32),
-        inset 0 2px 6px rgba(255, 255, 255, 0.42),
-        inset 0 -3px 10px rgba(168, 85, 247, 0.24);
+        0 4px 16px rgba(0, 0, 0, 0.35),
+        inset 0 1px 3px rgba(255, 255, 255, 0.42),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.24);
 }
 
 .lg-lens[data-tint="upload"] {
-    background: linear-gradient(180deg, rgba(255, 165, 165, 0.34), rgba(226, 54, 54, 0.34) 52%, rgba(180, 28, 28, 0.24));
+    background: linear-gradient(180deg, rgba(240, 120, 128, 0.32), rgba(225, 29, 46, 0.42) 55%, rgba(165, 18, 30, 0.32));
     box-shadow:
-        0 6px 24px rgba(226, 54, 54, 0.42),
-        inset 0 2px 6px rgba(255, 235, 235, 0.46),
-        inset 0 -3px 10px rgba(226, 54, 54, 0.30);
+        0 4px 18px rgba(225, 29, 46, 0.34),
+        inset 0 1px 4px rgba(255, 225, 225, 0.42),
+        inset 0 -2px 8px rgba(120, 10, 20, 0.32);
 }
 
 .lg-lens[data-tint="download"] {
-    background: linear-gradient(180deg, rgba(180, 215, 255, 0.34), rgba(81, 140, 202, 0.34) 52%, rgba(36, 86, 140, 0.24));
+    background: linear-gradient(180deg, rgba(165, 205, 245, 0.28), rgba(59, 130, 196, 0.38) 55%, rgba(30, 75, 120, 0.28));
     box-shadow:
-        0 6px 24px rgba(81, 140, 202, 0.42),
-        inset 0 2px 6px rgba(235, 245, 255, 0.46),
-        inset 0 -3px 10px rgba(81, 140, 202, 0.30);
+        0 4px 18px rgba(59, 130, 196, 0.30),
+        inset 0 1px 4px rgba(230, 242, 255, 0.40),
+        inset 0 -2px 8px rgba(20, 50, 85, 0.30);
 }
 
 .lg-tab {
@@ -665,11 +648,10 @@ body.has-floating-tabs #pwaInstallBanner {
     z-index: 9981;
     pointer-events: none;
     opacity: 0;
-    border: 2px solid rgba(255, 255, 255, 0.85);
+    border: 2px solid #F4F1EA;
     box-shadow:
-        0 0 0 9999px rgba(5, 6, 12, 0.74),
-        0 0 28px rgba(226, 54, 54, 0.55),
-        0 0 50px rgba(81, 140, 202, 0.38);
+        0 0 0 9999px rgba(9, 9, 11, 0.78),
+        0 0 22px rgba(225, 29, 46, 0.45);
     transition:
         left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
         top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -684,20 +666,13 @@ body.has-floating-tabs #pwaInstallBanner {
     z-index: 9985;
     width: min(320px, calc(100vw - 24px));
     padding: 16px 18px 14px;
-    border-radius: 20px;
-    background: rgba(18, 20, 30, 0.82);
-    border-top: 1px solid rgba(255, 255, 255, 0.38);
-    border-left: 1px solid rgba(255, 255, 255, 0.16);
-    border-right: 1px solid rgba(255, 255, 255, 0.16);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(26px) saturate(200%);
-    -webkit-backdrop-filter: blur(26px) saturate(200%);
-    box-shadow:
-        0 20px 55px rgba(0, 0, 0, 0.7),
-        0 0 32px rgba(226, 54, 54, 0.18),
-        0 0 32px rgba(81, 140, 202, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    color: #fff;
+    border-radius: 16px;
+    background: rgba(17, 17, 19, 0.94);
+    border: 1px solid rgba(244, 241, 234, 0.16);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+    color: #F4F1EA;
     opacity: 0;
     pointer-events: none;
     transition:
@@ -779,12 +754,12 @@ body.has-floating-tabs #pwaInstallBanner {
 }
 
 .spiddy-tour-dot.is-past {
-    background: rgba(81, 140, 202, 0.72);
+    background: rgba(244, 241, 234, 0.45);
 }
 
 .spiddy-tour-dot.is-active {
     width: 18px;
-    background: linear-gradient(90deg, #E23636, #518CCA);
+    background: #E11D2E;
 }
 
 .spiddy-tour-actions {
@@ -853,8 +828,8 @@ body.is-tour-open .comic-bubble {
     height: 100%;
     width: 0%;
     border-radius: 0 9999px 9999px 0;
-    background: linear-gradient(90deg, #E23636 0%, #a855f7 50%, #518CCA 100%);
-    box-shadow: 0 0 12px rgba(226, 54, 54, 0.7), 0 0 18px rgba(81, 140, 202, 0.6);
+    background: #E11D2E;
+    box-shadow: 0 0 8px rgba(225, 29, 46, 0.55);
     transform-origin: left center;
     will-change: width, filter;
     transition: filter 0.18s ease;
@@ -906,10 +881,8 @@ section.spiddy-sec-in .h-px.flex-1 {
 
 .lg-tabbar-wrap.is-scroll-bump .lg-tabbar {
     box-shadow:
-        0 20px 52px -6px rgba(0, 0, 0, 0.78),
-        0 0 28px rgba(226, 54, 54, 0.28),
-        0 0 28px rgba(81, 140, 202, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+        0 20px 48px -8px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(244, 241, 234, 0.42);
 }
 
 @media (prefers-reduced-motion: reduce) {

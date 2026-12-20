@@ -9,11 +9,11 @@
 <div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
     <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
-        <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" 
-             class="h-12 sm:h-14 object-contain drop-shadow-[0_6px_14px_rgba(226,54,54,0.65)]">
+        <img src="{% static 'drop/images/spiderman.png' %}" alt="Spider-Man" 
+             class="h-12 sm:h-14 object-contain">
         <div class="text-left">
-            <h2 class="text-lg sm:text-xl font-bold text-white leading-tight">Shoot a Web</h2>
-            <p class="text-[11px] text-gray-400">Upload up to 2 GB · Secret 6-digit PIN</p>
+            <h1 class="text-lg sm:text-xl font-bold text-[#F4F1EA] leading-tight">Shoot a Web</h1>
+            <p class="text-[11px] font-mono text-[#9E988E]">Max 2 GB &middot; 6-digit PIN</p>
         </div>
     </div>
 
@@ -55,7 +55,7 @@
             <label class="flex flex-col justify-end">
                 <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate">Expiry</span>
                 <select name="expires_hours"
-                    class="h-[42px] w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+                    class="h-[42px] w-full bg-[#09090B] border border-[#F4F1EA]/12 rounded-lg px-2.5 text-sm text-[#F4F1EA] focus:outline-none focus:border-[#F4F1EA]/40">
                     <option value="1">1 Hour</option>
                     <option value="6">6 Hours</option>
                     <option value="24" selected>24 Hours</option>
@@ -65,11 +65,11 @@
             <label class="flex flex-col justify-end">
                 <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate" title="Secret Password (Optional)">Passcode (Opt.)</span>
                 <input type="password" name="password" placeholder="Optional"
-                    class="h-[42px] w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-sm text-white focus:outline-none focus:border-red-400 placeholder-gray-600">
+                    class="h-[42px] w-full bg-[#09090B] border border-[#F4F1EA]/12 rounded-lg px-2.5 text-sm text-[#F4F1EA] focus:outline-none focus:border-[#E11D2E] placeholder-[#6B665F]">
             </label>
             <div class="flex flex-col justify-end col-span-2 sm:col-span-1">
                 <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate">Mode</span>
-                <label class="h-[42px] w-full flex items-center gap-2 bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-xs text-gray-300 hover:border-red-400 transition-colors cursor-pointer group">
+                <label class="h-[42px] w-full flex items-center gap-2 bg-[#09090B] border border-[#F4F1EA]/12 rounded-lg px-2.5 text-xs text-[#C7C2B8] hover:border-[#F4F1EA]/35 transition-colors cursor-pointer group">
                     <input type="checkbox" name="one_time"
                         class="h-4 w-4 rounded border-gray-500 bg-gray-800 text-red-500 focus:ring-red-500 cursor-pointer">
                     <span class="truncate select-none group-hover:text-white transition-colors">One-time link</span>
@@ -77,16 +77,18 @@
             </div>
         </div>
 
-        <div class="bg-gray-900/70 border border-blue-500/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+        <div class="bg-[#09090B]/70 border border-[#F4F1EA]/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2 min-w-0">
-                <span class="text-lg shrink-0">🛡️</span>
+                <svg class="w-4 h-4 text-[#F4F1EA] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
                 <div class="min-w-0">
-                    <p class="text-[11px] font-bold text-blue-300 uppercase tracking-wider truncate">Stark E2E Encryption (AES-256-GCM)</p>
-                    <p class="text-[10px] text-gray-400 truncate">Encrypted in your browser before upload.</p>
+                    <p class="text-xs font-semibold text-[#F4F1EA] truncate">Browser-side encryption (AES-256-GCM)</p>
+                    <p class="text-[10px] text-[#6B665F] truncate">Encrypted locally before upload.</p>
                 </div>
             </div>
             <input type="checkbox" id="e2eEncryptToggle" name="e2e_encrypt"
-                class="h-4 w-4 rounded border-gray-500 bg-gray-800 text-blue-500 focus:ring-blue-500 cursor-pointer shrink-0">
+                class="h-4 w-4 rounded border-[#F4F1EA]/30 bg-[#111113] text-[#E11D2E] focus:ring-[#E11D2E] cursor-pointer shrink-0">
         </div>
 
         <div id="uploadProgress" class="hidden">
@@ -119,7 +121,7 @@
 
     <div class="mt-3 text-center">
         <a href="{% url 'download' %}"
-            class="text-blue-400 hover:text-blue-300 underline underline-offset-4 text-xs font-semibold">Have a PIN?
+            class="text-[#9E988E] hover:text-[#F4F1EA] underline underline-offset-4 text-xs font-medium transition-colors">Have a PIN?
             Download a file instead</a>
     </div>
 </div>
