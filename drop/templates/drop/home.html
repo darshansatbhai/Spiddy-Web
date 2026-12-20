@@ -16,7 +16,7 @@
     </a>
     <span class="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] text-[#9E988E]">
         <span class="h-1.5 w-1.5 rounded-full bg-[#E11D2E]"></span>
-        <span>Zero logs</span>
+        <span>Open source</span>
     </span>
 </nav>
 {% endblock %}
@@ -38,8 +38,18 @@
                     <span class="text-[#E11D2E]">Leave no trace.</span>
                 </h1>
                 <p class="text-sm sm:text-base text-[#9E988E] max-w-lg mx-auto md:mx-0 leading-relaxed">
-                    Drop a file, hand over a 6-digit PIN, and let it vanish when you’re done. Use the glass bar below to switch between Home, Rooms, Upload and Download.
+                    Drop a file, hand over a 6-digit PIN, and let it vanish when you’re done. No install, no account — open source and verifiable.
                 </p>
+                <div class="mt-2.5 flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs">
+                    <a href="https://github.com/darshansatbhai/Spiddy-Web" target="_blank" rel="noopener noreferrer"
+                        class="text-[#C7C2B8] hover:text-[#F4F1EA] underline underline-offset-4 transition-colors">
+                        Inspect source on GitHub &rarr;
+                    </a>
+                    <a href="{% url 'security' %}"
+                        class="text-[#6B665F] hover:text-[#F4F1EA] underline underline-offset-4 transition-colors">
+                        How encryption works &rarr;
+                    </a>
+                </div>
             </div>
 
             <!-- Inline Quick 6-Digit PIN Lookup -->
@@ -228,6 +238,73 @@
             <h4 class="text-sm font-semibold text-[#F4F1EA]">Any common format</h4>
             <p class="text-xs text-[#9E988E] leading-relaxed">Images, PDFs, archives, videos and documents up to 2&nbsp;GB per drop.</p>
         </div>
+    </div>
+</section>
+
+<!-- HONEST COMPARISON: Spiddy vs Blip vs WeTransfer -->
+<section class="pb-14">
+    <div class="flex items-baseline justify-between gap-4 pb-3 mb-5 border-b border-[#F4F1EA]/12" data-reveal>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#F4F1EA] tracking-[-0.02em]">Why Spiddy?</h2>
+        <a href="{% url 'security' %}" class="font-mono text-[11px] text-[#9E988E] hover:text-[#F4F1EA] underline underline-offset-4 shrink-0">Security notes &rarr;</a>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-[#F4F1EA]/10 bg-[#111113]" data-reveal>
+        <table class="w-full text-left border-collapse min-w-[460px]">
+            <thead>
+                <tr class="border-b border-[#F4F1EA]/10 font-mono text-[10px] uppercase tracking-wider text-[#6B665F]">
+                    <th class="py-3 px-4 font-semibold">Feature</th>
+                    <th class="py-3 px-4 font-semibold text-[#F4F1EA]">Spiddy</th>
+                    <th class="py-3 px-4 font-semibold">Blip</th>
+                    <th class="py-3 px-4 font-semibold">WeTransfer</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F4F1EA]/[0.07] text-xs">
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">App install needed</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">No (browser)</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Yes (both devices)</td>
+                    <td class="py-3 px-4 text-[#9E988E]">No</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">Account / email</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">Never</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Required</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Email / login</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">Receiver can download later</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">Yes (6-digit PIN)</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Both must be online</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Yes (link)</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">Browser-side E2E (<code class="font-mono text-[11px]">#k=</code>)</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">Optional AES-256</td>
+                    <td class="py-3 px-4 text-[#9E988E]">In-transit TLS</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Server-side</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">One-time burn delete</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">Yes</td>
+                    <td class="py-3 px-4 text-[#9E988E]">N/A (direct)</td>
+                    <td class="py-3 px-4 text-[#9E988E]">No</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">Open source</td>
+                    <td class="py-3 px-4 text-[#F4F1EA] font-semibold">
+                        <a href="https://github.com/darshansatbhai/Spiddy-Web" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[#E11D2E]">Yes (GitHub)</a>
+                    </td>
+                    <td class="py-3 px-4 text-[#9E988E]">No</td>
+                    <td class="py-3 px-4 text-[#9E988E]">No</td>
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 text-[#C7C2B8]">Best for</td>
+                    <td class="py-3 px-4 text-[#F4F1EA]">Quick anonymous drops</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Huge direct app sends</td>
+                    <td class="py-3 px-4 text-[#9E988E]">Client email links</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </section>
 

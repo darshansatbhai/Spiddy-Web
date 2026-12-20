@@ -1,0 +1,109 @@
+{% extends 'drop/base.html' %}
+{% load static %}
+
+{% block title %}Security & Transparency — How Spiddy Web Drop Protects Your Files{% endblock %}
+{% block meta_description %}Honest breakdown of how Spiddy Web Drop handles encryption, URL-fragment E2E keys, auto-expiry, open-source verification, and hosting logs.{% endblock %}
+{% block og_title %}Security & Transparency — Spiddy Web Drop{% endblock %}
+{% block og_description %}Verify how client-side AES-256-GCM encryption, one-time deletion, and open-source code protect your transfers.{% endblock %}
+
+{% block main_class %}w-full max-w-3xl px-3 sm:px-6{% endblock %}
+
+{% block content %}
+<article class="pt-6 pb-8 space-y-10">
+    <!-- Header -->
+    <header class="space-y-3 border-b border-[#F4F1EA]/12 pb-6" data-reveal>
+        <p class="font-mono text-[11px] text-[#9E988E]">SECURITY &middot; TRANSPARENCY</p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-[#F4F1EA] tracking-[-0.03em] leading-tight">
+            Don’t take our word for it.<br>
+            <span class="text-[#E11D2E]">Inspect how it works.</span>
+        </h1>
+        <p class="text-sm text-[#9E988E] leading-relaxed max-w-2xl">
+            Every file-sharing site claims “military-grade security.” Here is the plain, technically honest version of what Spiddy Web Drop can and cannot see.
+        </p>
+        <div class="pt-1 flex flex-wrap gap-4 text-xs font-medium">
+            <a href="https://github.com/darshansatbhai/Spiddy-Web" target="_blank" rel="noopener noreferrer"
+                class="text-[#F4F1EA] hover:text-[#E11D2E] underline underline-offset-4 transition-colors">
+                Inspect source code on GitHub &rarr;
+            </a>
+            <a href="{% url 'upload' %}"
+                class="text-[#9E988E] hover:text-[#F4F1EA] underline underline-offset-4 transition-colors">
+                Open uploader &rarr;
+            </a>
+        </div>
+    </header>
+
+    <!-- 1. How a file travels -->
+    <section class="space-y-4" data-reveal>
+        <h2 class="text-lg font-bold text-[#F4F1EA] tracking-[-0.02em]">How your file travels</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-[#F4F1EA]/10 bg-[#111113] p-4 space-y-1.5">
+                <span class="font-mono text-[11px] text-[#E11D2E] font-semibold">01 &middot; UPLOAD</span>
+                <h3 class="text-sm font-semibold text-[#F4F1EA]">Encrypted in transit</h3>
+                <p class="text-xs text-[#9E988E] leading-relaxed">Transfers run over HTTPS (TLS). Turn on browser-side AES-256-GCM to encrypt bytes before they leave your device.</p>
+            </div>
+            <div class="rounded-xl border border-[#F4F1EA]/10 bg-[#111113] p-4 space-y-1.5">
+                <span class="font-mono text-[11px] text-[#E11D2E] font-semibold">02 &middot; STORE</span>
+                <h3 class="text-sm font-semibold text-[#F4F1EA]">Temporary only</h3>
+                <p class="text-xs text-[#9E988E] leading-relaxed">Protected by a 6-digit PIN (plus optional passcode). Every drop has a hard expiry of 1h, 6h, 24h, or 7 days.</p>
+            </div>
+            <div class="rounded-xl border border-[#F4F1EA]/10 bg-[#111113] p-4 space-y-1.5">
+                <span class="font-mono text-[11px] text-[#E11D2E] font-semibold">03 &middot; DELETE</span>
+                <h3 class="text-sm font-semibold text-[#F4F1EA]">Removed on trigger</h3>
+                <p class="text-xs text-[#9E988E] leading-relaxed">One-time mode purges the file and invalidates its PIN immediately after the first download completes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Browser-side E2E proof -->
+    <section class="rounded-xl border border-[#F4F1EA]/12 bg-[#111113] p-5 sm:p-6 space-y-3" data-reveal>
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-base sm:text-lg font-bold text-[#F4F1EA] tracking-[-0.02em]">Why the server can’t decrypt E2E files</h2>
+            <span class="font-mono text-[10px] text-[#9E988E] shrink-0">AES-256-GCM</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[#9E988E] leading-relaxed">
+            When you enable <strong class="text-[#F4F1EA]">Browser-side encryption</strong> on the upload page, Spiddy generates a random key using your browser’s native Web Crypto API and places it in the URL hash fragment:
+        </p>
+        <pre class="rounded-lg border border-[#F4F1EA]/10 bg-[#09090B] px-3.5 py-2.5 text-xs font-mono text-[#F4F1EA] overflow-x-auto">https://spiddy-web.vercel.app/get/482910/<span class="text-[#E11D2E]">#k=YOUR_LOCAL_KEY</span></pre>
+        <p class="text-xs text-[#9E988E] leading-relaxed">
+            Per the HTTP specification, browsers <strong class="text-[#F4F1EA]">never send the <code class="font-mono text-[#F4F1EA]">#fragment</code></strong> to the server. Open DevTools &rarr; Network on any E2E transfer to verify it yourself.
+        </p>
+    </section>
+
+    <!-- 3. Honest visibility table -->
+    <section class="space-y-3" data-reveal>
+        <h2 class="text-lg font-bold text-[#F4F1EA] tracking-[-0.02em]">What we can and cannot see</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-[#F4F1EA]/10 bg-[#111113] p-4 space-y-2">
+                <h3 class="font-mono text-[11px] uppercase tracking-wider text-[#F4F1EA]">What Spiddy never collects</h3>
+                <ul class="space-y-1.5 text-xs text-[#9E988E]">
+                    <li>&ndash; No account, name, phone number, or email</li>
+                    <li>&ndash; No ads, trackers, or third-party analytics pixels</li>
+                    <li>&ndash; No E2E decryption keys (when E2E mode is on)</li>
+                    <li>&ndash; No file contents logged in application logs</li>
+                </ul>
+            </div>
+            <div class="rounded-xl border border-[#F4F1EA]/10 bg-[#111113] p-4 space-y-2">
+                <h3 class="font-mono text-[11px] uppercase tracking-wider text-[#9E988E]">Standard infra metadata</h3>
+                <ul class="space-y-1.5 text-xs text-[#9E988E]">
+                    <li>&ndash; Hosting providers (Vercel / R2) keep standard HTTP access logs</li>
+                    <li>&ndash; Rate limits briefly cache client IP to stop PIN brute-forcing</li>
+                    <li>&ndash; Non-E2E uploads are stored as regular files until expiry</li>
+                    <li>&ndash; Filename &amp; size are needed to display your download preview</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Honest recommendation -->
+    <section class="border-t border-[#F4F1EA]/12 pt-5 space-y-2" data-reveal>
+        <h2 class="text-base font-bold text-[#F4F1EA]">Practical advice</h2>
+        <p class="text-xs sm:text-sm text-[#9E988E] leading-relaxed">
+            Use Spiddy for fast, disposable transfers when you don’t want to install an app or sign in. If you are sharing highly sensitive records (ID scans, credentials, financial PDFs), always turn on <strong class="text-[#F4F1EA]">Browser-side encryption</strong> or add a passcode on top — or send an encrypted archive.
+        </p>
+        <p class="text-xs text-[#6B665F] pt-2">
+            Built and maintained by <a href="https://www.daarshannexaa.in/" target="_blank" rel="noopener noreferrer" class="text-[#F4F1EA] hover:text-[#E11D2E] underline underline-offset-4">Darshan Satbhai</a> &middot;
+            Found a security issue? <a href="{% url 'contact' %}" class="text-[#F4F1EA] hover:text-[#E11D2E] underline underline-offset-4">Report it privately</a>.
+        </p>
+    </section>
+</article>
+{% endblock %}

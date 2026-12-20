@@ -50,6 +50,12 @@ def sitemap_xml_view(request):
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://spiddy-web.vercel.app/security/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://spiddy-web.vercel.app/privacy/</loc>
     <lastmod>{today}</lastmod>
     <changefreq>monthly</changefreq>

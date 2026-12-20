@@ -18,6 +18,7 @@ urlpatterns = [
     path('contact/', views.contact_view, name='contact'),
     path('hq/', views.hq_view, name='hq'),
     path('docs/', views.docs_view, name='docs'),
+    path('security/', views.security_view, name='security'),
 
     # Include specific feature routes
     path('', include('drop.urls.filedrop')),

@@ -115,6 +115,11 @@ def docs_view(request):
     return render(request, 'drop/docs.html')
 
 
+def security_view(request):
+    """Transparent Security & Architecture Page"""
+    return render(request, 'drop/security.html')
+
+
 def custom_404_view(request, exception=None):
     """Spidey Custom 404 Multiverse Error Page"""
     return render(request, 'drop/404.html', status=404)
