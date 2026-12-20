@@ -113,6 +113,7 @@
     <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}">
     <script src="{% static 'drop/js/crypto.js' %}"></script>
     <script src="{% static 'drop/js/liquid-glass.js' %}"></script>
+    <script src="{% static 'drop/js/tour.js' %}" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <style>
@@ -713,6 +714,10 @@
     {% block page_scripts %}{% endblock %}
 
     {% block floating_tab_bar %}
+    <!-- Quick Tour Replay Button (?) -->
+    <button type="button" id="spiddyTourFab" class="spiddy-tour-fab" onclick="window.SpiddyTour && window.SpiddyTour.start()"
+        title="Take a quick tour" aria-label="Take a quick tour">?</button>
+
     <!-- Hidden SVG optical refraction filter for Liquid Glass backdrop -->
     <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true" focusable="false">
         <defs>

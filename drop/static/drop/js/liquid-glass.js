@@ -89,7 +89,9 @@
         // 1. Android / Chrome / Edge hardware vibration (full strong intensity)
         if (supportsVibrate) {
             try {
-                navigator.vibrate(pattern);
+                if (!navigator.userActivation || navigator.userActivation.hasBeenActive) {
+                    navigator.vibrate(pattern);
+                }
             } catch (e) {}
         } else {
             // 2. iOS Safari Taptic switch fallback
