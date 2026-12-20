@@ -6,51 +6,56 @@
 {% block meta_keywords %}upload large file 2gb, multi file zip upload, password protected file drop, secret passcode file upload, temporary file uploader, free fast file drop{% endblock %}
 
 {% block content %}
-<div class="spidey-card web-panel p-8" data-page-hero data-page-card>
+<div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
-    <div class="text-center mb-4" data-reveal>
+    <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
         <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" 
-             class="h-32 sm:h-40 mx-auto object-contain drop-shadow-[0_10px_20px_rgba(226,54,54,0.6)]">
+             class="h-12 sm:h-14 object-contain drop-shadow-[0_6px_14px_rgba(226,54,54,0.65)]">
+        <div class="text-left">
+            <h2 class="text-lg sm:text-xl font-bold text-white leading-tight">Shoot a Web</h2>
+            <p class="text-[11px] text-gray-400">Upload up to 2 GB · Secret 6-digit PIN</p>
+        </div>
     </div>
-    <h2 class="text-2xl font-bold mb-6 text-center text-white" data-reveal>Shoot a Web (Upload File)</h2>
 
     {% if error %}
-    <div class="bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg mb-6 text-sm text-center font-semibold">
+    <div class="bg-red-900/50 border border-red-500 text-red-200 p-3 rounded-lg mb-3 text-xs text-center font-semibold">
         {{ error }}
     </div>
     {% endif %}
 
-    <form id="uploadForm" action="{% url 'upload' %}" method="post" enctype="multipart/form-data" class="space-y-6"
+    <form id="uploadForm" action="{% url 'upload' %}" method="post" enctype="multipart/form-data" class="space-y-3"
         data-reveal>
         {% csrf_token %}
         <div id="dropZone"
-            class="border-2 border-dashed border-gray-500 rounded-xl p-8 text-center transition-all cursor-pointer select-none">
-            <svg class="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-            </svg>
-            <p class="text-gray-300 mb-1">Click to select or <span class="text-red-400 font-semibold">drag &amp;
-                    drop</span> a file</p>
-            <p class="text-xs text-gray-600">Max size: <span class="text-gray-400 font-semibold">2 GB</span>
-                &nbsp;·&nbsp; Images, docs, zips and media accepted</p>
+            class="border-2 border-dashed border-gray-500 rounded-xl py-3.5 px-4 text-center transition-all cursor-pointer select-none">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <svg class="w-8 h-8 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <div class="sm:text-left">
+                    <p class="text-sm text-gray-200 leading-snug">Click to select or <span class="text-red-400 font-semibold">drag &amp; drop</span> file(s)</p>
+                    <p class="text-[11px] text-gray-500">Max <span class="text-gray-300 font-semibold">2 GB</span> · Images, docs, zips &amp; media</p>
+                </div>
+            </div>
             <input type="file" id="fileInput" name="file" class="hidden" multiple required>
-            <p id="fileInfo" class="text-sm text-red-400 mt-3 font-bold min-h-[1.25rem]"></p>
+            <p id="fileInfo" class="text-xs text-red-400 mt-1.5 font-bold empty:hidden"></p>
         </div>
 
         <!-- Selected Files Manager List -->
-        <div id="fileListContainer" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-4 space-y-3">
-            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
-                <span class="text-xs uppercase tracking-widest text-red-400 font-bold" id="fileListTitle">📦 Selected Files</span>
-                <span class="text-xs text-gray-400 font-mono font-bold" id="fileListSummary"></span>
+        <div id="fileListContainer" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+                <span class="text-[11px] uppercase tracking-widest text-red-400 font-bold" id="fileListTitle">📦 Selected Files</span>
+                <span class="text-[11px] text-gray-400 font-mono font-bold" id="fileListSummary"></span>
             </div>
-            <div id="fileItemsList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+            <div id="fileItemsList" class="space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <label class="flex flex-col justify-end">
-                <span class="text-xs uppercase tracking-widest text-gray-500 mb-2 truncate">Expiry</span>
+                <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate">Expiry</span>
                 <select name="expires_hours"
-                    class="h-[52px] w-full bg-gray-900 border border-gray-700 rounded-lg px-3 text-white focus:outline-none focus:border-blue-400">
+                    class="h-[42px] w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
                     <option value="1">1 Hour</option>
                     <option value="6">6 Hours</option>
                     <option value="24" selected>24 Hours</option>
@@ -58,13 +63,13 @@
                 </select>
             </label>
             <label class="flex flex-col justify-end">
-                <span class="text-xs uppercase tracking-widest text-gray-500 mb-2 truncate" title="Secret Password (Optional)">Passcode (Opt.)</span>
-                <input type="password" name="password" placeholder="Passcode (Optional)"
-                    class="h-[52px] w-full bg-gray-900 border border-gray-700 rounded-lg px-3 text-white focus:outline-none focus:border-red-400 placeholder-gray-600">
+                <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate" title="Secret Password (Optional)">Passcode (Opt.)</span>
+                <input type="password" name="password" placeholder="Optional"
+                    class="h-[42px] w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-sm text-white focus:outline-none focus:border-red-400 placeholder-gray-600">
             </label>
-            <div class="flex flex-col justify-end">
-                <span class="text-xs uppercase tracking-widest text-gray-500 mb-2 truncate">Mode</span>
-                <label class="h-[52px] w-full flex items-center gap-3 bg-gray-900 border border-gray-700 rounded-lg px-3 text-sm text-gray-300 hover:border-red-400 transition-colors cursor-pointer group">
+            <div class="flex flex-col justify-end col-span-2 sm:col-span-1">
+                <span class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 truncate">Mode</span>
+                <label class="h-[42px] w-full flex items-center gap-2 bg-gray-900 border border-gray-700 rounded-lg px-2.5 text-xs text-gray-300 hover:border-red-400 transition-colors cursor-pointer group">
                     <input type="checkbox" name="one_time"
                         class="h-4 w-4 rounded border-gray-500 bg-gray-800 text-red-500 focus:ring-red-500 cursor-pointer">
                     <span class="truncate select-none group-hover:text-white transition-colors">One-time link</span>
@@ -72,38 +77,49 @@
             </div>
         </div>
 
-        <div class="bg-gray-900/70 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-xl shrink-0">🛡️</span>
+        <div class="bg-gray-900/70 border border-blue-500/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">🛡️</span>
                 <div class="min-w-0">
-                    <p class="text-xs font-bold text-blue-300 uppercase tracking-wider">Stark Industries E2E Encryption</p>
-                    <p class="text-[11px] text-gray-400">Encrypts in your browser (AES-256-GCM) before upload. Server never reads your file.</p>
+                    <p class="text-[11px] font-bold text-blue-300 uppercase tracking-wider truncate">Stark E2E Encryption (AES-256-GCM)</p>
+                    <p class="text-[10px] text-gray-400 truncate">Encrypted in your browser before upload.</p>
                 </div>
             </div>
             <input type="checkbox" id="e2eEncryptToggle" name="e2e_encrypt"
-                class="h-5 w-5 rounded border-gray-500 bg-gray-800 text-blue-500 focus:ring-blue-500 cursor-pointer shrink-0">
+                class="h-4 w-4 rounded border-gray-500 bg-gray-800 text-blue-500 focus:ring-blue-500 cursor-pointer shrink-0">
         </div>
 
         <div id="uploadProgress" class="hidden">
-            <div class="flex justify-between text-xs mb-2">
+            <div class="flex justify-between text-xs mb-1">
                 <span class="text-gray-400" id="uploadStatus">Uploading...</span>
                 <span class="text-blue-400 font-bold" id="uploadPercent">0%</span>
             </div>
-            <div class="bg-gray-800 rounded-full h-4 overflow-hidden border border-gray-700">
+            <div class="bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-700">
                 <div id="uploadBar" class="h-full rounded-full"
                     style="width:0%;background:linear-gradient(90deg,#E23636,#518CCA);"></div>
             </div>
         </div>
 
-        <button type="submit" id="uploadBtn"
-            class="w-full btn-red text-white font-bold py-3 px-4 rounded-lg text-lg uppercase tracking-wider cta-btn" data-spidey-msg="Web swing karke file bhej de!">
-            Web Swing (Upload)
-        </button>
+        <!-- Liquid Glass Slide to Upload Document -->
+        <div class="pt-0.5">
+            <div id="uploadSlider" class="lg-slide" data-variant="upload"
+                data-label="Slide to upload document" data-busy-label="Uploading…">
+                <div class="lg-slide-fill" aria-hidden="true"></div>
+                <span class="lg-slide-label">Slide to upload document</span>
+                <button type="button" class="lg-slide-thumb" role="slider"
+                    aria-label="Slide to upload document" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <svg class="lg-slide-chevrons w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <button type="submit" id="uploadBtn" class="hidden" tabindex="-1" aria-hidden="true">Upload</button>
     </form>
 
-    <div class="mt-6 text-center">
+    <div class="mt-3 text-center">
         <a href="{% url 'download' %}"
-            class="text-blue-400 hover:text-blue-300 underline underline-offset-4 text-sm font-semibold">Have a PIN?
+            class="text-blue-400 hover:text-blue-300 underline underline-offset-4 text-xs font-semibold">Have a PIN?
             Download a file instead</a>
     </div>
 </div>
@@ -119,6 +135,33 @@
     const uploadPercent = document.getElementById('uploadPercent');
     const uploadStatus = document.getElementById('uploadStatus');
     const uploadBtn = document.getElementById('uploadBtn');
+    const uploadSliderEl = document.getElementById('uploadSlider');
+    const uploadSlider = (window.SpiddyLiquidGlass && uploadSliderEl)
+        ? window.SpiddyLiquidGlass.initSlide(uploadSliderEl, {
+            onConfirm: function () {
+                if (selectedFilesStore.length === 0) {
+                    fileInfoEl.textContent = 'Select one or more files first.';
+                    dropZone.style.borderColor = '#E23636';
+                    dropZone.style.boxShadow = '0 0 22px rgba(226,54,54,0.45)';
+                    if (window.showSpiderSenseToast) {
+                        window.showSpiderSenseToast('Pehle file select karo, phir slide karo!', 'SELECT FILE FIRST');
+                    }
+                    setTimeout(() => {
+                        dropZone.style.borderColor = '';
+                        dropZone.style.boxShadow = '';
+                    }, 900);
+                    return 'Select a file first!';
+                }
+                // Trigger the existing async submit flow
+                if (typeof uploadForm.requestSubmit === 'function') {
+                    uploadForm.requestSubmit();
+                } else {
+                    uploadForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                }
+                return true;
+            }
+        })
+        : null;
 
     const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB chunks
 
@@ -206,6 +249,7 @@
             selectedFilesStore.push(newFiles[i]);
         }
         renderSelectedFilesList();
+        if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('heavy', dropZone);
     }
 
     window.removeSelectedFile = function(index) {
@@ -298,10 +342,12 @@
         event.preventDefault();
         if (selectedFilesStore.length === 0) {
             fileInfoEl.textContent = 'Select one or more files first.';
+            if (uploadSlider) uploadSlider.shake('Select a file first');
             return;
         }
 
         uploadBtn.disabled = true;
+        if (uploadSlider) uploadSlider.setBusy('Preparing…');
         uploadProgress.classList.remove('hidden');
 
         let fileToUpload;
@@ -313,6 +359,7 @@
             // Bundle multiple files into a single zip archive
             uploadStatus.textContent = 'Zipping files...';
             uploadBtn.textContent = '📦 Zipping...';
+            if (uploadSlider) uploadSlider.setLabel('Zipping files…', true);
             if (window.showSpiderSenseToast) {
                 window.showSpiderSenseToast(`Zipping ${selectedFiles.length} files into a single web bundle...`, "SPIDDY DROP");
             }
@@ -339,11 +386,13 @@
             if (file.size > 250 * 1024 * 1024) {
                 uploadBtn.disabled = false;
                 uploadBtn.textContent = 'Web Swing (Upload)';
+                if (uploadSlider) uploadSlider.reset('Slide to retry upload', true);
                 fileInfoEl.textContent = 'In-browser E2E encryption supports files up to 250 MB (use normal upload or Web-Slinger P2P for larger files).';
                 return;
             }
             uploadStatus.textContent = 'Encrypting (AES-256-GCM)...';
             uploadBtn.textContent = '🛡️ Encrypting...';
+            if (uploadSlider) uploadSlider.setLabel('Encrypting (AES-256-GCM)…', true);
             try {
                 const secretKey = passwordVal ? passwordVal : window.SpiddyCrypto.generateKey();
                 file = await window.SpiddyCrypto.encryptFile(file, secretKey);
@@ -353,6 +402,7 @@
             } catch (err) {
                 uploadBtn.disabled = false;
                 uploadBtn.textContent = 'Web Swing (Upload)';
+                if (uploadSlider) uploadSlider.reset('Slide to retry upload', true);
                 fileInfoEl.textContent = err.message || 'Client-side encryption failed.';
                 return;
             }
@@ -363,6 +413,7 @@
         }
 
         uploadBtn.textContent = 'Uploading...';
+        if (uploadSlider) uploadSlider.setLabel('Uploading document…', true);
         if (window.gsap) {
             gsap.fromTo(uploadProgress, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' });
         }
@@ -450,12 +501,14 @@
                 });
                 const completeData = await completeResp.json();
                 if (completeData.status !== 'success') throw new Error(completeData.message || 'Upload finalize failed');
+                if (uploadSlider) uploadSlider.setDone('Uploaded ✓');
                 window.location.href = completeData.redirect_url + e2eHashFragment;
                 return;
             }
         } catch (err) {
             uploadBtn.disabled = false;
             uploadBtn.textContent = 'Web Swing (Upload)';
+            if (uploadSlider) uploadSlider.reset('Slide to retry upload', true);
             fileInfoEl.textContent = err.message || 'Upload failed. Please try again.';
             return;
         }
@@ -509,6 +562,7 @@
                 uploadStatus.textContent = `${fmtBytes(uploadedBytes)} / ${fmtBytes(file.size)}`;
 
                 if (data.status === 'success') {
+                    if (uploadSlider) uploadSlider.setDone('Uploaded ✓');
                     window.location.href = data.redirect_url + e2eHashFragment;
                     return; // End loop
                 }
@@ -516,6 +570,7 @@
             } catch (err) {
                 uploadBtn.disabled = false;
                 uploadBtn.textContent = 'Web Swing (Upload)';
+                if (uploadSlider) uploadSlider.reset('Slide to retry upload', true);
                 fileInfoEl.textContent = err.message || 'Upload failed. Please try again.';
                 return; // Stop upload
             }

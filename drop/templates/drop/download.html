@@ -8,101 +8,114 @@
 {% block content %}
 {% if file_info %}
 <!-- File info + download panel -->
-<div class="spidey-card web-panel p-8" data-page-hero data-page-card>
+<div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
-    <div class="text-center mb-4" data-reveal>
+    <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
         <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" 
-             class="h-28 sm:h-36 mx-auto object-contain drop-shadow-[0_10px_20px_rgba(81,140,202,0.6)]">
+             class="h-12 sm:h-14 object-contain drop-shadow-[0_6px_14px_rgba(81,140,202,0.65)]">
+        <div class="text-left">
+            <h2 class="text-lg sm:text-xl font-bold text-white leading-tight">🕷️ Web Caught!</h2>
+            <p class="text-[11px] text-gray-400">Preview &amp; slide right to download</p>
+        </div>
     </div>
-    <h2 class="text-2xl font-bold mb-6 text-center text-white" data-reveal>🕷️ Web Caught!</h2>
 
     {% if file_info.previewable %}
-    <div class="mb-6 rounded-2xl overflow-hidden border border-gray-700/80 bg-gray-950 p-2 shadow-xl" data-reveal>
-        <div class="flex items-center justify-between px-3 py-1.5 border-b border-gray-800 text-xs text-gray-400 font-semibold mb-2">
-            <span class="flex items-center gap-1.5 text-red-400">👁️ Live Preview ({{ file_info.preview_type|upper }})</span>
-            <span class="text-blue-400 uppercase tracking-widest text-[10px] bg-blue-950/60 px-2 py-0.5 rounded border border-blue-500/30">Instant Viewer</span>
+    <div class="mb-3 rounded-xl overflow-hidden border border-gray-700/80 bg-gray-950 p-1.5 shadow-xl" data-reveal>
+        <div class="flex items-center justify-between px-2.5 py-1 border-b border-gray-800 text-[11px] text-gray-400 font-semibold mb-1.5">
+            <span class="flex items-center gap-1.5 text-red-400">👁️ Preview ({{ file_info.preview_type|upper }})</span>
+            <span class="text-blue-400 uppercase tracking-widest text-[9px] bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-500/30">Live</span>
         </div>
         {% if file_info.preview_type == 'image' %}
-        <div class="relative group cursor-pointer overflow-hidden rounded-xl">
+        <div class="relative group cursor-pointer overflow-hidden rounded-lg">
             <img src="{% url 'file_preview' file_info.pin %}" alt="Preview for {{ file_info.name }}"
-                class="w-full max-h-72 object-contain rounded-xl hover:scale-105 transition-transform duration-300">
+                class="w-full max-h-40 object-contain rounded-lg hover:scale-105 transition-transform duration-300">
         </div>
         {% elif file_info.preview_type == 'video' %}
-        <video controls class="w-full rounded-xl max-h-72 bg-black" src="{% url 'file_preview' file_info.pin %}"></video>
+        <video controls class="w-full rounded-lg max-h-44 bg-black" src="{% url 'file_preview' file_info.pin %}"></video>
         {% elif file_info.preview_type == 'audio' %}
-        <div class="p-4 bg-gray-900 rounded-xl text-center space-y-2">
-            <span class="text-3xl block">🎵</span>
+        <div class="p-2.5 bg-gray-900 rounded-lg text-center space-y-1">
+            <span class="text-2xl block">🎵</span>
             <audio controls class="w-full" src="{% url 'file_preview' file_info.pin %}"></audio>
         </div>
         {% elif file_info.preview_type == 'pdf' %}
-        <iframe src="{% url 'file_preview' file_info.pin %}#toolbar=0" class="w-full h-80 rounded-xl bg-gray-950 border border-gray-800"></iframe>
+        <iframe src="{% url 'file_preview' file_info.pin %}#toolbar=0" class="w-full h-44 rounded-lg bg-gray-950 border border-gray-800"></iframe>
         {% elif file_info.preview_type == 'text' %}
-        <iframe src="{% url 'file_preview' file_info.pin %}" class="w-full h-64 rounded-xl bg-gray-900 text-gray-200 border border-gray-800 p-2"></iframe>
+        <iframe src="{% url 'file_preview' file_info.pin %}" class="w-full h-36 rounded-lg bg-gray-900 text-gray-200 border border-gray-800 p-2"></iframe>
         {% endif %}
     </div>
     {% endif %}
 
-    <div class="bg-gray-900 border border-gray-700 rounded-xl p-5 mb-6 space-y-4" data-reveal>
-        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
-            <span class="text-gray-500 text-xs uppercase tracking-widest">File</span>
-            <span class="text-white font-bold text-sm truncate max-w-[220px]" title="{{ file_info.name }}">{{
+    <div class="bg-gray-900 border border-gray-700 rounded-xl p-3.5 mb-3 space-y-2" data-reveal>
+        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+            <span class="text-gray-500 text-[10px] uppercase tracking-widest">File</span>
+            <span class="text-white font-bold text-xs sm:text-sm truncate max-w-[220px]" title="{{ file_info.name }}">{{
                 file_info.name }}</span>
         </div>
-        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
-            <span class="text-gray-500 text-xs uppercase tracking-widest">Size</span>
-            <span class="text-blue-400 font-bold">{{ file_info.size }}</span>
+        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Size</span>
+            <span class="text-blue-400 font-bold text-xs sm:text-sm">{{ file_info.size }}</span>
         </div>
         <div class="flex justify-between items-center">
-            <span class="text-gray-500 text-xs uppercase tracking-widest">Expires In</span>
-            <span class="text-red-400 font-bold font-mono text-xl" id="countdown">--:--:--</span>
+            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Expires In</span>
+            <span class="text-red-400 font-bold font-mono text-base" id="countdown">--:--:--</span>
         </div>
-        <div class="flex justify-between items-center border-t border-gray-800 pt-3">
-            <span class="text-gray-500 text-xs uppercase tracking-widest">Mode</span>
-            <span class="text-white font-bold">{% if file_info.one_time %}<span class="text-yellow-400">⚡ One-time delete</span>{% else %}Reusable until
-                expiry{% endif %}</span>
+        <div class="flex justify-between items-center border-t border-gray-800 pt-1.5">
+            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Mode</span>
+            <span class="text-white font-bold text-xs">{% if file_info.one_time %}<span class="text-yellow-400">⚡ One-time delete</span>{% else %}Reusable until expiry{% endif %}</span>
         </div>
     </div>
 
     {% if file_info.has_password %}
-    <div class="mb-5 bg-yellow-950/40 border border-yellow-500/50 rounded-xl p-4" data-reveal>
-        <label class="block text-xs uppercase tracking-widest text-yellow-400 font-bold mb-2">🔒 Passcode Required</label>
+    <div class="mb-3 bg-yellow-950/40 border border-yellow-500/50 rounded-xl p-3" data-reveal>
+        <label class="block text-[10px] uppercase tracking-widest text-yellow-400 font-bold mb-1.5">🔒 Passcode Required</label>
         <input type="password" id="downloadPassword" placeholder="Enter drop password..."
-            class="w-full bg-gray-900 border border-yellow-500 rounded-lg p-3 text-white focus:outline-none focus:border-red-400">
+            class="w-full bg-gray-900 border border-yellow-500 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-400">
     </div>
     {% endif %}
 
     <!-- Progress -->
-    <div id="progressContainer" class="hidden mb-5" data-reveal>
-        <div class="flex justify-between text-xs mb-2">
+    <div id="progressContainer" class="hidden mb-3" data-reveal>
+        <div class="flex justify-between text-[11px] mb-1">
             <span class="text-gray-400" id="progressBytes">0 B / {{ file_info.size }}</span>
             <span class="text-blue-400 font-bold" id="downloadSpeed">-- KB/s</span>
         </div>
-        <div class="bg-gray-800 rounded-full h-4 overflow-hidden border border-gray-700">
+        <div class="bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-700">
             <div id="progressBar" class="h-full rounded-full transition-all duration-150"
                 style="width:0%;background:linear-gradient(90deg,#E23636,#518CCA);"></div>
         </div>
-        <div class="text-center text-white font-bold text-sm mt-2" id="progressPercent">0%</div>
+        <div class="text-center text-white font-bold text-xs mt-1" id="progressPercent">0%</div>
     </div>
 
     <div id="successMsg"
-        class="hidden bg-green-900/50 border border-green-500 text-green-200 p-4 rounded-lg mb-5 text-sm text-center font-semibold">
+        class="hidden bg-green-900/50 border border-green-500 text-green-200 p-2.5 rounded-lg mb-3 text-xs text-center font-semibold">
         ✅ File downloaded successfully!</div>
     
     <!-- One-time Multiverse Dissolve Alert -->
-    <div id="dissolveMsg" class="hidden bg-red-950/80 border-2 border-red-500 text-red-200 p-4 rounded-xl mb-5 text-xs text-center font-bold tracking-wide shadow-[0_0_25px_rgba(226,54,54,0.5)]">
-        💥 SNAP! This was a One-Time Drop. The file has dissolved and self-destructed from the Multiverse!
+    <div id="dissolveMsg" class="hidden bg-red-950/80 border-2 border-red-500 text-red-200 p-2.5 rounded-xl mb-3 text-xs text-center font-bold tracking-wide shadow-[0_0_25px_rgba(226,54,54,0.5)]">
+        💥 SNAP! This was a One-Time Drop. The file has dissolved and self-destructed!
     </div>
 
     <div id="errorMsg"
-        class="hidden bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg mb-5 text-sm text-center font-semibold">
+        class="hidden bg-red-900/50 border border-red-500 text-red-200 p-2.5 rounded-lg mb-3 text-xs text-center font-semibold">
     </div>
 
-    <button onclick="startDownload('{{ file_info.pin }}', '{{ file_info.name|escapejs }}')" id="downloadBtn"
-        class="w-full btn-blue text-white font-bold py-3 px-4 rounded-lg text-lg uppercase tracking-wider cta-btn" data-spidey-msg="Web pakad liya! File download ho rahi hai...">
-        ⬇️ Download File
-    </button>
+    <!-- Liquid Glass Slide to Download -->
+    <div class="pt-0.5">
+        <div id="downloadSlider" class="lg-slide" data-variant="download"
+            data-label="Slide to download" data-busy-label="Downloading…">
+            <div class="lg-slide-fill" aria-hidden="true"></div>
+            <span class="lg-slide-label">Slide to download</span>
+            <button type="button" class="lg-slide-thumb" role="slider"
+                aria-label="Slide to download file" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <svg class="lg-slide-chevrons w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <button type="button" id="downloadBtn" class="hidden" tabindex="-1" aria-hidden="true">Download</button>
 
-    <div class="mt-5 text-center">
+    <div class="mt-3 text-center">
         <a href="{% url 'download' %}" class="text-gray-500 hover:text-gray-400 text-xs underline underline-offset-4">←
             Try another PIN</a>
     </div>
@@ -112,12 +125,38 @@
     const pageLoadTime = Date.now();
     const initialRemainingMs = {{ file_info.expires_ms }};
     const isOneTime = {{ file_info.one_time|yesno:"true,false" }};
+    const downloadPin = '{{ file_info.pin|escapejs }}';
+    const downloadFilename = '{{ file_info.name|escapejs }}';
+    const downloadSliderEl = document.getElementById('downloadSlider');
+    const downloadSlider = (window.SpiddyLiquidGlass && downloadSliderEl)
+        ? window.SpiddyLiquidGlass.initSlide(downloadSliderEl, {
+            onConfirm: function () {
+                const pwdEl = document.getElementById('downloadPassword');
+                if (pwdEl && !pwdEl.value.trim()) {
+                    const errEl = document.getElementById('errorMsg');
+                    if (errEl) {
+                        errEl.textContent = '🔒 Enter the drop passcode first.';
+                        errEl.classList.remove('hidden');
+                    }
+                    pwdEl.focus();
+                    return 'Enter passcode first';
+                }
+                startDownload(downloadPin, downloadFilename);
+                return true;
+            }
+        })
+        : null;
 
     function updateCountdown() {
         const remaining = Math.max(0, initialRemainingMs - (Date.now() - pageLoadTime));
         const el = document.getElementById('countdown');
         const btn = document.getElementById('downloadBtn');
-        if (remaining === 0) { el.textContent = 'EXPIRED'; btn.disabled = true; btn.textContent = '⚠️ File Expired'; return; }
+        if (remaining === 0) {
+            el.textContent = 'EXPIRED';
+            if (btn) { btn.disabled = true; btn.textContent = '⚠️ File Expired'; }
+            if (downloadSlider) downloadSlider.setDisabled(true, '⚠️ File Expired');
+            return;
+        }
         const h = Math.floor(remaining / 3600000);
         const m = Math.floor((remaining % 3600000) / 60000);
         const s = Math.floor((remaining % 60000) / 1000);
@@ -151,6 +190,7 @@
 
         btn.disabled = true;
         btn.textContent = '⏳ Downloading...';
+        if (downloadSlider) downloadSlider.setBusy('Downloading…');
         progressContainer.classList.remove('hidden');
         successMsg.classList.add('hidden');
         dissolveMsg.classList.add('hidden');
@@ -181,10 +221,15 @@
                     dissolveMsg.classList.remove('hidden');
                     btn.textContent = '💥 File Dissolved (One-Time)';
                     btn.disabled = true;
+                    if (downloadSlider) downloadSlider.setDone('💥 Dissolved (One-Time)');
                 } else {
                     successMsg.classList.remove('hidden');
                     btn.textContent = '⬇️ Download Again';
                     btn.disabled = false;
+                    if (downloadSlider) {
+                        downloadSlider.setDone('Downloaded ✓');
+                        setTimeout(() => downloadSlider.reset('Slide to download again', false), 2200);
+                    }
                 }
                 return;
             }
@@ -208,6 +253,14 @@
                     successMsg.classList.remove('hidden');
                     btn.textContent = isOneTime ? '💥 One-Time Started' : '⬇️ Download Again';
                     btn.disabled = isOneTime;
+                    if (downloadSlider) {
+                        if (isOneTime) {
+                            downloadSlider.setDone('💥 One-Time Started');
+                        } else {
+                            downloadSlider.setDone('Downloaded ✓');
+                            setTimeout(() => downloadSlider.reset('Slide to download again', false), 2200);
+                        }
+                    }
                     return;
                 }
                 throw networkErr;
@@ -249,6 +302,7 @@
                 const headerBuf = await blob.slice(0, 64).arrayBuffer();
                 if (window.SpiddyCrypto.isEncryptedBuffer(headerBuf)) {
                     btn.textContent = '🛡️ Decrypting...';
+                    if (downloadSlider) downloadSlider.setLabel('Decrypting…', true);
                     const secretKey = pwd || window.SpiddyCrypto.getHashKey();
                     blob = await window.SpiddyCrypto.decryptBlob(blob, secretKey);
                 }
@@ -268,6 +322,7 @@
                 btn.textContent = '💥 File Dissolved (One-Time)';
                 btn.disabled = true;
                 btn.classList.add('opacity-50', 'cursor-not-allowed');
+                if (downloadSlider) downloadSlider.setDone('💥 Dissolved (One-Time)');
                 if (window.showSpiderSenseToast) {
                     window.showSpiderSenseToast("File self-destructed and dissolved into the Multiverse!", "ONE-TIME DROP");
                 }
@@ -276,28 +331,36 @@
                 successMsg.classList.remove('hidden');
                 btn.textContent = '⬇️ Download Again';
                 btn.disabled = false;
+                if (downloadSlider) {
+                    downloadSlider.setDone('Downloaded ✓');
+                    setTimeout(() => downloadSlider.reset('Slide to download again', false), 2200);
+                }
             }
         } catch (err) {
             errorMsg.textContent = '❌ Download failed: ' + err.message;
             errorMsg.classList.remove('hidden');
             btn.textContent = '⬇️ Retry Download';
             btn.disabled = false;
+            if (downloadSlider) downloadSlider.reset('Slide to retry download', true);
         }
     }
 </script>
 
 {% else %}
 <!-- PIN entry -->
-<div class="spidey-card web-panel p-8" data-page-hero data-page-card>
+<div class="spidey-card web-panel p-4 sm:p-5" data-page-hero data-page-card>
     <div class="shine-layer"></div>
-    <div class="text-center mb-4" data-reveal>
+    <div class="flex items-center justify-center gap-3 mb-3" data-reveal>
         <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" 
-             class="h-28 sm:h-36 mx-auto object-contain drop-shadow-[0_10px_20px_rgba(81,140,202,0.6)]">
+             class="h-12 sm:h-14 object-contain drop-shadow-[0_6px_14px_rgba(81,140,202,0.65)]">
+        <div class="text-left">
+            <h2 class="text-lg sm:text-xl font-bold text-white leading-tight">Catch the Web</h2>
+            <p class="text-[11px] text-gray-400">Enter 6-digit PIN to receive file</p>
+        </div>
     </div>
-    <h2 class="text-2xl font-bold mb-6 text-center text-white" data-reveal>Catch the Web (Download)</h2>
 
     {% if error %}
-    <div id="serverErrorMsg" class="bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg mb-6 text-sm text-center font-semibold">
+    <div id="serverErrorMsg" class="bg-red-900/50 border border-red-500 text-red-200 p-3 rounded-lg mb-3 text-xs text-center font-semibold">
         {{ error }}
     </div>
     {% endif %}
@@ -335,25 +398,23 @@
         }
     </style>
 
-    <form id="pinForm" action="{% url 'download' %}" method="post" class="space-y-4 text-center" data-reveal>
+    <form id="pinForm" action="{% url 'download' %}" method="post" class="space-y-3 text-center" data-reveal>
         {% csrf_token %}
-        <p class="text-gray-300 text-sm">Enter the 6-digit PIN below:</p>
-        
-        <div class="relative w-full flex justify-center py-2" id="pin-wrapper">
-            <div class="flex justify-center gap-2 sm:gap-3 relative z-10" id="pin-container">
+        <div class="relative w-full flex justify-center py-1" id="pin-wrapper">
+            <div class="flex justify-center gap-1.5 sm:gap-2.5 relative z-10" id="pin-container">
                 <!-- 6 PIN Boxes (Blue theme when typing) -->
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-11 h-14 sm:w-14 sm:h-16 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-2xl sm:text-3xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
             </div>
             
             <!-- Success Tick (Hidden by default) -->
             <div id="success-tick" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none z-20 scale-0">
-                <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center shadow-[0_0_20px_#22c55e]">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-[0_0_20px_#22c55e]">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
@@ -362,17 +423,17 @@
         <input type="hidden" name="pin" id="hiddenPin" required pattern="[0-9]{6}">
         
         <input type="password" name="password" placeholder="Passcode (if drop is password-protected)"
-            class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-center text-sm text-white focus:outline-none focus:border-blue-400 placeholder-gray-600">
+            class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2.5 text-center text-sm text-white focus:outline-none focus:border-blue-400 placeholder-gray-600">
 
         <button type="submit"
-            class="w-full btn-blue text-white font-bold py-3 px-4 rounded-lg text-lg uppercase tracking-wider mt-2 cta-btn" data-spidey-msg="PIN theek hai na? Let's go!">
+            class="w-full btn-blue text-white font-bold py-2.5 px-4 rounded-xl text-base uppercase tracking-wider cta-btn" data-spidey-msg="PIN theek hai na? Let's go!">
             Retrieve File
         </button>
     </form>
 
-    <div class="mt-6 text-center">
+    <div class="mt-3 text-center">
         <a href="{% url 'upload' %}"
-            class="text-red-400 hover:text-red-300 underline underline-offset-4 text-sm font-semibold">Want to upload a
+            class="text-red-400 hover:text-red-300 underline underline-offset-4 text-xs font-semibold">Want to upload a
             file instead?</a>
     </div>
 </div>
@@ -398,6 +459,7 @@
         pinBoxes.forEach((box, index) => {
             box.addEventListener('input', (e) => {
                 box.value = box.value.replace(/[^0-9]/g, ''); // Numbers only
+                if (box.value && window.SpiddyHaptics) window.SpiddyHaptics.trigger('tick', box);
                 if (box.value && index < pinBoxes.length - 1) {
                     pinBoxes[index + 1].focus();
                 }
@@ -406,6 +468,7 @@
 
             box.addEventListener('keydown', (e) => {
                 if (e.key === 'Backspace' && !box.value && index > 0) {
+                    if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('snapBack', box);
                     pinBoxes[index - 1].focus();
                 }
             });
@@ -460,6 +523,7 @@
                     
                     if (errorDiv) {
                         console.log("Wrong PIN detected.");
+                        if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('error', form);
                         // WRONG PIN -> Destruct Animation
                         pinBoxes.forEach((box, i) => {
                             box.classList.remove('animate-spin-fast');
@@ -492,6 +556,7 @@
                         
                     } else {
                         console.log("Success PIN detected.");
+                        if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('success', form);
                         // CORRECT PIN -> Green Tick Animation
                         pinBoxes.forEach(box => {
                             box.classList.remove('animate-spin-fast');

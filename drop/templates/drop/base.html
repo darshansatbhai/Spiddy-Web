@@ -110,7 +110,9 @@
     {% else %}
     <script src="https://cdn.tailwindcss.com"></script>
     {% endif %}
+    <link rel="stylesheet" href="{% static 'drop/css/liquid-glass.css' %}">
     <script src="{% static 'drop/js/crypto.js' %}"></script>
+    <script src="{% static 'drop/js/liquid-glass.js' %}"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <style>
@@ -281,10 +283,10 @@
         /* Mobile Responsiveness */
         @media (max-width: 640px) {
             .spidey-title {
-                font-size: 4rem; /* Smaller title on mobile */
+                font-size: 2.6rem;
             }
             header p {
-                font-size: 0.75rem; /* Smaller subtitle */
+                font-size: 0.65rem;
             }
             .comic-bubble {
                 max-width: 220px;
@@ -300,79 +302,99 @@
     </style>
 </head>
 
-<body class="flex flex-col items-center p-4">
+<body class="flex flex-col items-center px-3 pt-2 pb-4 {% block body_class %}has-floating-tabs{% endblock %}">
 
     {% block header %}
-    <header class="text-center mb-8 mt-12" data-reveal="header">
-        <h1 class="text-6xl text-white spidey-title mb-2 motion-line">
+    <header class="text-center mb-3 mt-1" data-reveal="header">
+        <h1 class="text-4xl sm:text-5xl text-white spidey-title mb-0.5 motion-line leading-none">
             <a href="{% url 'home' %}" class="hover:opacity-80 transition-opacity">SPIDDY</a>
         </h1>
-        <p class="text-gray-400 font-semibold tracking-wide uppercase text-sm">With great power comes great file sharing
+        <p class="text-gray-400 font-semibold tracking-wide uppercase text-[10px] sm:text-xs">With great power comes great file sharing
         </p>
     </header>
     {% endblock %}
 
-    <main class="{% block main_class %}w-full max-w-xl md:max-w-2xl px-4{% endblock %}">
+    <main class="{% block main_class %}w-full max-w-xl md:max-w-2xl px-1 sm:px-3{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="mt-20 border-t border-gray-800/50 pt-10 pb-12 px-4 relative w-full" data-reveal="footer">
-        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gray-950/80 pointer-events-none"></div>
-        <div class="max-w-5xl mx-auto flex flex-col items-center relative z-10">
-            
-            <!-- Site Links -->
-            <div class="flex flex-wrap justify-center gap-x-8 gap-y-4 text-gray-400 font-medium text-sm mb-10">
-                <a href="{% url 'home' %}" class="hover:text-white transition-colors">Home</a>
-                <a href="{% url 'upload' %}" class="hover:text-red-400 transition-colors">Upload</a>
-                <a href="{% url 'download' %}" class="hover:text-blue-400 transition-colors">Download</a>
-                <a href="{% url 'slinger' %}" class="text-white hover:text-red-400 font-bold transition-colors">Web-Slinger 🕸️</a>
-                <a href="{% url 'docs' %}" class="text-yellow-500 hover:text-yellow-400 transition-colors font-bold">Docs 📚</a>
-                <a href="{% url 'privacy' %}" class="hover:text-white transition-colors">Privacy</a>
-                <a href="{% url 'terms' %}" class="hover:text-white transition-colors">Terms</a>
-                <a href="{% url 'dmca' %}" class="hover:text-white transition-colors">DMCA</a>
-                <a href="{% url 'contact' %}" class="hover:text-white transition-colors">Contact</a>
+    <footer class="mt-8 w-full max-w-3xl mx-auto px-2 sm:px-4 pt-6 pb-4 relative" data-reveal="footer">
+        <div class="rounded-2xl border border-white/10 bg-black/35 backdrop-blur-md px-5 py-6 sm:px-7 sm:py-6 shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+            <!-- Top Section: Brand + Structured 3x3 Links Grid -->
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
+                <!-- Brand & Social -->
+                <div class="flex flex-col items-center sm:items-start gap-3 sm:max-w-[200px]">
+                    <a href="{% url 'home' %}" class="spidey-title text-2xl text-white tracking-wider hover:opacity-85 transition-opacity leading-none">SPIDDY</a>
+                    <p class="text-[11px] text-gray-400 text-center sm:text-left leading-relaxed">
+                        Private 2 GB file drops &amp; encrypted rooms. Zero signup.
+                    </p>
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <a href="https://instagram.com/darshaan_satbhai" target="_blank" rel="noopener noreferrer"
+                           class="group w-9 h-9 flex justify-center items-center rounded-full bg-white/[0.04] border border-white/10 hover:border-pink-400/50 hover:bg-white/[0.09] transition-all duration-200 hover:-translate-y-0.5" title="Instagram: @darshaan_satbhai">
+                            <img src="https://img.icons8.com/fluent/48/000000/instagram-new.png" class="w-4 h-4 grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-100 transition-all" alt="Instagram">
+                        </a>
+                        <a href="https://linkedin.com/in/darshan-satbhai" target="_blank" rel="noopener noreferrer"
+                           class="group w-9 h-9 flex justify-center items-center rounded-full bg-white/[0.04] border border-white/10 hover:border-blue-400/50 hover:bg-white/[0.09] transition-all duration-200 hover:-translate-y-0.5" title="LinkedIn: Darshan Satbhai">
+                            <img src="https://img.icons8.com/color/48/000000/linkedin.png" class="w-4 h-4 grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-100 transition-all" alt="LinkedIn">
+                        </a>
+                        <a href="https://www.daarshannexaa.in/" target="_blank" rel="noopener noreferrer"
+                           class="group w-9 h-9 flex justify-center items-center rounded-full bg-white/[0.04] border border-white/10 hover:border-green-400/50 hover:bg-white/[0.09] transition-all duration-200 hover:-translate-y-0.5" title="Portfolio: Daarshan Nexaa">
+                            <img src="https://img.icons8.com/color/48/000000/domain.png" class="w-4 h-4 grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-100 transition-all" alt="Portfolio">
+                        </a>
+                        <a href="mailto:darshansatbhai38@gmail.com"
+                           class="group w-9 h-9 flex justify-center items-center rounded-full bg-white/[0.04] border border-white/10 hover:border-red-400/50 hover:bg-white/[0.09] transition-all duration-200 hover:-translate-y-0.5" title="Email: darshansatbhai38@gmail.com">
+                            <img src="https://img.icons8.com/color/48/000000/gmail-new.png" class="w-4 h-4 grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-100 transition-all" alt="Email">
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3 Symmetrical Link Columns (3 links each) -->
+                <div class="grid grid-cols-3 gap-6 sm:gap-10 text-center sm:text-left w-full sm:w-auto">
+                    <div>
+                        <h4 class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500 mb-2.5">Product</h4>
+                        <ul class="space-y-2 text-xs font-medium text-gray-300">
+                            <li><a href="{% url 'home' %}" class="hover:text-white transition-colors">Home</a></li>
+                            <li><a href="{% url 'upload' %}" class="hover:text-red-400 transition-colors">Upload</a></li>
+                            <li><a href="{% url 'download' %}" class="hover:text-blue-400 transition-colors">Download</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500 mb-2.5">Explore</h4>
+                        <ul class="space-y-2 text-xs font-medium text-gray-300">
+                            <li><a href="{% url 'slinger' %}" class="hover:text-red-400 transition-colors">Web-Slinger</a></li>
+                            <li><a href="{% url 'docs' %}" class="hover:text-yellow-400 transition-colors">Docs</a></li>
+                            <li><a href="{% url 'contact' %}" class="hover:text-white transition-colors">Contact</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500 mb-2.5">Legal</h4>
+                        <ul class="space-y-2 text-xs font-medium text-gray-300">
+                            <li><a href="{% url 'privacy' %}" class="hover:text-white transition-colors">Privacy</a></li>
+                            <li><a href="{% url 'terms' %}" class="hover:text-white transition-colors">Terms</a></li>
+                            <li><a href="{% url 'dmca' %}" class="hover:text-white transition-colors">DMCA</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            
-            <!-- Social Icons (Real Logos) -->
-            <div class="flex justify-center items-center gap-5 sm:gap-6 mb-10">
-                <!-- Instagram -->
-                <a href="https://instagram.com/darshaan_satbhai" target="_blank" rel="noopener noreferrer" 
-                   class="group relative w-12 h-12 flex justify-center items-center rounded-full bg-gray-900 border border-gray-800 hover:border-gray-600 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(225,48,108,0.3)] hover:-translate-y-1" title="Instagram: @darshaan_satbhai">
-                    <img src="https://img.icons8.com/fluent/48/000000/instagram-new.png" class="w-7 h-7 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" alt="Instagram">
-                </a>
-                <!-- LinkedIn -->
-                <a href="https://linkedin.com/in/darshan-satbhai" target="_blank" rel="noopener noreferrer" 
-                   class="group relative w-12 h-12 flex justify-center items-center rounded-full bg-gray-900 border border-gray-800 hover:border-gray-600 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(10,102,194,0.3)] hover:-translate-y-1" title="LinkedIn: Darshan Satbhai">
-                    <img src="https://img.icons8.com/color/48/000000/linkedin.png" class="w-7 h-7 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" alt="LinkedIn">
-                </a>
-                <!-- Portfolio -->
-                <a href="https://www.daarshannexaa.in/" target="_blank" rel="noopener noreferrer" 
-                   class="group relative w-12 h-12 flex justify-center items-center rounded-full bg-gray-900 border border-gray-800 hover:border-gray-600 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(34,197,94,0.3)] hover:-translate-y-1" title="Portfolio: Daarshan Nexaa">
-                    <img src="https://img.icons8.com/color/48/000000/domain.png" class="w-7 h-7 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" alt="Portfolio">
-                </a>
-                <!-- Email -->
-                <a href="mailto:darshansatbhai38@gmail.com" 
-                   class="group relative w-12 h-12 flex justify-center items-center rounded-full bg-gray-900 border border-gray-800 hover:border-gray-600 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,67,53,0.3)] hover:-translate-y-1" title="Email: darshansatbhai38@gmail.com">
-                    <img src="https://img.icons8.com/color/48/000000/gmail-new.png" class="w-7 h-7 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" alt="Email">
-                </a>
-            </div>
-            
-            <div class="w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-gray-800/80 to-transparent mb-8"></div>
-            
-            <div class="flex flex-col md:flex-row w-full justify-between items-center text-[11px] text-gray-500 gap-4">
+
+            <!-- Divider -->
+            <div class="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent my-5"></div>
+
+            <!-- Bottom Status Bar -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-gray-400">
                 <div class="flex items-center gap-2">
-                    <span class="relative flex h-2 w-2">
+                    <span class="relative flex h-2 w-2 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                     </span>
-                    <span class="tracking-widest uppercase">Server Encrypted &amp; Online</span>
+                    <span class="tracking-widest uppercase text-[10px] text-gray-400">Server Encrypted &amp; Online</span>
                 </div>
-                
-                <div class="tracking-wide text-gray-400 order-first md:order-none mb-3 md:mb-0 text-sm md:text-[11px]">
-                    Engineered with <span class="animate-bounce inline-block mx-1">🕸️</span> by <a href="https://www.daarshannexaa.in/" target="_blank" rel="noopener noreferrer" class="text-white hover:text-red-400 font-bold transition-colors">Darshan Satbhai</a>
+
+                <div class="tracking-wide text-gray-400 order-first sm:order-none">
+                    Engineered by <a href="https://www.daarshannexaa.in/" target="_blank" rel="noopener noreferrer" class="text-white hover:text-red-400 font-semibold transition-colors">Darshan Satbhai</a>
                 </div>
-                
-                <div class="tracking-widest uppercase">
+
+                <div class="tracking-widest uppercase text-[10px] text-gray-500">
                     &copy; 2026 SPIDDY
                 </div>
             </div>
@@ -408,31 +430,10 @@
     </div>
 
     <script>
-        // Web Audio API Web Shooter "Thwip!" Sound Synthesizer
+        // Web-sling sound disabled by user preference — trigger heavy haptic pulse instead
         window.playThwipSound = function() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                
-                // Frequency sweep (high pitch whip down to low snap)
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(950, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.12);
-                
-                gain.gain.setValueAtTime(0.4, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
-                
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                
-                osc.start(ctx.currentTime);
-                osc.stop(ctx.currentTime + 0.12);
-            } catch (e) {
-                console.log('Audio FX disabled');
+            if (window.SpiddyHaptics) {
+                window.SpiddyHaptics.trigger('heavy');
             }
         };
 
@@ -586,7 +587,7 @@
                 });
 
                 gsap.utils.toArray('[data-stagger-group]').forEach(group => {
-                    const cards = group.querySelectorAll('[data-page-card], > *');
+                    const cards = group.querySelectorAll('[data-page-card], :scope > *');
                     if (window.ScrollTrigger) {
                         gsap.fromTo(cards, 
                             { opacity: 0, y: 60, scale: 0.95 },
@@ -710,6 +711,317 @@
         })();
     </script>
     {% block page_scripts %}{% endblock %}
+
+    {% block floating_tab_bar %}
+    <!-- Hidden SVG optical refraction filter for Liquid Glass backdrop -->
+    <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="spiddy-liquid-refraction" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.014 0.028" numOctaves="2" seed="7" result="noise"/>
+                <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise"/>
+                <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Floating Liquid Glass Tab Bar (Rooms / Upload / Download) -->
+    <div class="lg-tabbar-wrap">
+        <nav id="lgTabBar" class="lg-tabbar" role="tablist" aria-label="Main navigation">
+            <div class="lg-tabbar-refract" aria-hidden="true"></div>
+            <div class="lg-lens" aria-hidden="true"></div>
+
+            <button type="button" role="tab" onclick="openRoomModal()"
+                class="lg-tab cta-btn" data-tab="rooms" data-tint="rooms"
+                aria-selected="false" data-spidey-msg="Spider-Verse Room!">
+                <svg class="lg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M3.6 9h16.8M3.6 15h16.8"/>
+                    <path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/>
+                </svg>
+                <span>Rooms</span>
+            </button>
+
+            <a href="{% url 'upload' %}" role="tab"
+                class="lg-tab cta-btn {% if request.resolver_match.url_name == 'upload' or request.resolver_match.url_name == 'upload_success' %}is-active{% endif %}"
+                data-tab="upload" data-tint="upload"
+                aria-selected="{% if request.resolver_match.url_name == 'upload' or request.resolver_match.url_name == 'upload_success' %}true{% else %}false{% endif %}"
+                data-spidey-msg="Jaala fek aur file share kar!">
+                <svg class="lg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Upload</span>
+            </a>
+
+            <a href="{% url 'download' %}" role="tab"
+                class="lg-tab cta-btn {% if request.resolver_match.url_name == 'download' or request.resolver_match.url_name == 'get_file' %}is-active{% endif %}"
+                data-tab="download" data-tint="download"
+                aria-selected="{% if request.resolver_match.url_name == 'download' or request.resolver_match.url_name == 'get_file' %}true{% else %}false{% endif %}"
+                data-spidey-msg="Swing kar aur file pakad!">
+                <svg class="lg-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Shared Spider-Verse Rooms Modal -->
+    <div id="roomModalOverlay" onclick="if(event.target===this) closeRoomModal();" class="fixed inset-0 z-[70] bg-black bg-opacity-80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <!-- Main Modal: Choose Action -->
+        <div id="roomMainModal" class="spidey-card web-panel p-8 w-full max-w-md relative">
+            <button type="button" onclick="closeRoomModal()" aria-label="Close" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+            <h3 class="text-3xl spidey-title text-white mb-2 text-center">Spider-Verse Rooms</h3>
+            <p class="text-gray-400 text-center mb-8 text-sm">Join a temporary group to chat and drop files.</p>
+
+            <div class="flex flex-col gap-4">
+                <button type="button" onclick="showCreateRoom()" class="btn-red text-white font-bold py-4 rounded-xl text-lg uppercase tracking-widest w-full text-center">
+                    🕸️ Create New Web
+                </button>
+                <button type="button" onclick="showJoinRoom()" class="btn-blue text-white font-bold py-4 rounded-xl text-lg uppercase tracking-widest w-full text-center">
+                    🤝 Join Existing Web
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Room Modal -->
+        <div id="createRoomModal" class="spidey-card web-panel p-8 w-full max-w-md relative hidden">
+            <button type="button" onclick="showMainRoomModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">&larr; Back</button>
+            <button type="button" onclick="closeRoomModal()" aria-label="Close" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+
+            <h3 class="text-2xl spidey-title text-white mb-6 text-center mt-6">Create Web</h3>
+            <form id="createRoomForm" onsubmit="handleCreateRoom(event)">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Your Spidey Name</label>
+                    <input type="text" id="createName" required class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-red-500 focus:outline-none" placeholder="e.g. Peter Parker">
+                </div>
+
+                <!-- Avatar Selection -->
+                <div class="mb-6">
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wider">Choose Spider Avatar</label>
+                    <div class="grid grid-cols-5 gap-2 text-center">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="createAvatar" value="classic" checked class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🔴</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Peter</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="createAvatar" value="miles" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🖤</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Miles</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="createAvatar" value="gwen" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-pink-500 peer-checked:bg-pink-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">💖</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Gwen</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="createAvatar" value="punk" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-purple-500 peer-checked:bg-purple-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🎸</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Punk</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="createAvatar" value="2099" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-cyan-500 peer-checked:bg-cyan-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🦾</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">2099</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-red text-white font-bold py-3 rounded-xl text-md uppercase tracking-widest w-full">
+                    Create Room
+                </button>
+            </form>
+        </div>
+
+        <!-- Join Room Modal -->
+        <div id="joinRoomModal" class="spidey-card web-panel p-8 w-full max-w-md relative hidden">
+            <button type="button" onclick="showMainRoomModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">&larr; Back</button>
+            <button type="button" onclick="closeRoomModal()" aria-label="Close" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+
+            <h3 class="text-2xl spidey-title text-white mb-6 text-center mt-6">Join Web</h3>
+            <form id="joinRoomForm" onsubmit="handleJoinRoom(event)">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Room Code</label>
+                    <input type="text" id="joinCode" required maxlength="6" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white text-center text-2xl tracking-[0.5em] focus:border-blue-500 focus:outline-none" placeholder="------">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Your Spidey Name</label>
+                    <input type="text" id="joinName" required class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-blue-500 focus:outline-none" placeholder="e.g. Miles Morales">
+                </div>
+
+                <!-- Avatar Selection for Join -->
+                <div class="mb-6">
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wider">Choose Spider Avatar</label>
+                    <div class="grid grid-cols-5 gap-2 text-center">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="joinAvatar" value="classic" checked class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🔴</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Peter</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="joinAvatar" value="miles" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🖤</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Miles</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="joinAvatar" value="gwen" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-pink-500 peer-checked:bg-pink-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">💖</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Gwen</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="joinAvatar" value="punk" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-purple-500 peer-checked:bg-purple-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🎸</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Punk</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="joinAvatar" value="2099" class="hidden peer">
+                            <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-cyan-500 peer-checked:bg-cyan-950/60 transition-all hover:scale-105">
+                                <span class="text-xl block">🦾</span>
+                                <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">2099</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <p id="joinError" class="text-red-500 text-sm text-center mb-4 hidden"></p>
+                <button type="submit" class="btn-blue text-white font-bold py-3 rounded-xl text-md uppercase tracking-widest w-full">
+                    Join Room
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openRoomModal() {
+            const overlay = document.getElementById('roomModalOverlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            showMainRoomModal();
+            if (window.syncLiquidTabBarModal) window.syncLiquidTabBarModal(true);
+        }
+
+        function closeRoomModal() {
+            const overlay = document.getElementById('roomModalOverlay');
+            if (!overlay) return;
+            overlay.classList.add('hidden');
+            if (window.syncLiquidTabBarModal) window.syncLiquidTabBarModal(false);
+        }
+
+        function hideAllModals() {
+            document.getElementById('roomMainModal').classList.add('hidden');
+            document.getElementById('createRoomModal').classList.add('hidden');
+            document.getElementById('joinRoomModal').classList.add('hidden');
+            document.getElementById('joinError').classList.add('hidden');
+        }
+
+        function showMainRoomModal() {
+            hideAllModals();
+            document.getElementById('roomMainModal').classList.remove('hidden');
+        }
+
+        function showCreateRoom() {
+            hideAllModals();
+            document.getElementById('createRoomModal').classList.remove('hidden');
+            document.getElementById('createName').focus();
+        }
+
+        function showJoinRoom() {
+            hideAllModals();
+            document.getElementById('joinRoomModal').classList.remove('hidden');
+            document.getElementById('joinCode').focus();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('roomModalOverlay');
+                if (overlay && !overlay.classList.contains('hidden')) closeRoomModal();
+            }
+        });
+
+        async function handleCreateRoom(e) {
+            e.preventDefault();
+            const name = document.getElementById('createName').value;
+            const avatar = document.querySelector('input[name="createAvatar"]:checked')?.value || 'classic';
+            const csrfToken = document.querySelector('#createRoomForm [name=csrfmiddlewaretoken]').value;
+
+            try {
+                const fd = new FormData();
+                fd.append('sender_name', name);
+                fd.append('avatar', avatar);
+
+                const response = await fetch('{% url "create_room" %}', {
+                    method: 'POST',
+                    body: fd,
+                    headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    window.location.href = `/room/${data.room_code}/`;
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) {
+                alert('Something went wrong!');
+            }
+        }
+
+        async function handleJoinRoom(e) {
+            e.preventDefault();
+            const code = document.getElementById('joinCode').value;
+            const name = document.getElementById('joinName').value;
+            const avatar = document.querySelector('input[name="joinAvatar"]:checked')?.value || 'classic';
+            const csrfToken = document.querySelector('#joinRoomForm [name=csrfmiddlewaretoken]').value;
+            const errEl = document.getElementById('joinError');
+
+            try {
+                const fd = new FormData();
+                fd.append('room_code', code);
+                fd.append('sender_name', name);
+                fd.append('avatar', avatar);
+
+                const response = await fetch('{% url "join_room" %}', {
+                    method: 'POST',
+                    body: fd,
+                    headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    window.location.href = `/room/${data.room_code}/`;
+                } else {
+                    errEl.innerText = data.message;
+                    errEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                errEl.innerText = 'Something went wrong!';
+                errEl.classList.remove('hidden');
+            }
+        }
+    </script>
+    {% endblock %}
 
     <!-- Mobile PWA Install Popup (Android native prompt + iOS instructions) -->
     <div id="pwaInstallBanner" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-[9998] bg-[#14151d]/95 backdrop-blur-xl border-2 border-red-500/70 rounded-2xl p-4 shadow-[0_12px_40px_rgba(226,54,54,0.35)] transform translate-y-6 opacity-0 transition-all duration-300">

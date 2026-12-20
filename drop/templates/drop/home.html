@@ -8,77 +8,68 @@
 {% block main_class %}w-full max-w-5xl px-4{% endblock %}
 
 {% block header %}
-<nav class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between" data-reveal="header"
-    style="background:rgba(15,15,19,0.92); backdrop-filter:blur(12px); border-bottom:1px solid rgba(81,140,202,0.2);">
-    <a href="{% url 'home' %}" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" class="h-6 sm:h-9 object-contain drop-shadow-[0_0_8px_rgba(226,54,54,0.8)]">
-        <span class="spidey-title text-xl sm:text-3xl text-white tracking-wide">SPIDDY</span>
+<nav class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 py-2 flex items-center justify-center sm:justify-start" data-reveal="header"
+    style="background:rgba(15,15,19,0.78); backdrop-filter:blur(14px); border-bottom:1px solid rgba(81,140,202,0.2);">
+    <a href="{% url 'home' %}" class="flex items-center gap-2 shrink-0">
+        <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" class="h-6 sm:h-8 object-contain drop-shadow-[0_0_8px_rgba(226,54,54,0.8)]">
+        <span class="spidey-title text-xl sm:text-2xl text-white tracking-wide">SPIDDY</span>
     </a>
-    <div class="flex gap-1.5 sm:gap-3 items-center shrink-0">
-        <button onclick="openRoomModal()"
-            class="text-gray-300 hover:text-white font-bold py-1.5 px-2 sm:py-2 sm:px-3 rounded-lg uppercase tracking-wider text-[9px] sm:text-xs border border-gray-600 hover:border-gray-400 transition-colors cta-btn" data-spidey-msg="Spider-Verse Room!">Rooms 🕸️</button>
-        <a href="{% url 'upload' %}"
-            class="btn-red text-white text-[9px] sm:text-xs font-bold py-1.5 px-3 sm:py-2 sm:px-5 rounded-lg uppercase tracking-wider cta-btn" data-spidey-msg="Jaala fek aur file share kar!">Upload</a>
-        <a href="{% url 'download' %}"
-            class="btn-blue text-white text-[9px] sm:text-xs font-bold py-1.5 px-3 sm:py-2 sm:px-5 rounded-lg uppercase tracking-wider cta-btn" data-spidey-msg="Swing kar aur file pakad!">Download</a>
-    </div>
 </nav>
 {% endblock %}
 
 {% block content %}
 
-<!-- Hero -->
-<div class="text-center pt-32 pb-20" data-page-hero>
-    <div class="mb-4 inline-block transform hover:scale-105 transition-transform duration-300" data-reveal>
+<!-- Hero (compact single-screen fit above floating tab bar) -->
+<div class="text-center pt-12 sm:pt-14 pb-8 min-h-[calc(100svh-86px)] flex flex-col justify-center" data-page-hero>
+    <div class="mb-2 inline-block transform hover:scale-105 transition-transform duration-300" data-reveal>
         <img src="https://raw.githubusercontent.com/Satbhai444/Spiddy-Web/main/drop/static/drop/images/spiderman.png" alt="Spider-Man" 
-             class="h-56 sm:h-64 md:h-80 mx-auto object-contain"
-             style="filter: drop-shadow(0 15px 35px rgba(226,54,54,0.75));">
+             class="h-32 sm:h-44 md:h-48 mx-auto object-contain"
+             style="filter: drop-shadow(0 12px 28px rgba(226,54,54,0.72));">
     </div>
-    <h1 class="spidey-title mb-6 leading-none tracking-wide" data-reveal style="font-size:clamp(3.5rem,10vw,5.5rem); font-style:italic;">
+    <h1 class="spidey-title mb-3 leading-none tracking-wide" data-reveal style="font-size:clamp(2.6rem,7.2vw,4.3rem); font-style:italic;">
         <span style="color:#ffffff; text-shadow: 4px 4px 0px #dc2626, -2px -2px 0px #2563eb, 6px 6px 12px rgba(0,0,0,0.9);">SPIDDY</span> 
         <span style="color:#E23636; text-shadow: -2px -2px 0px #ffffff, 3px 3px 0px #2563eb, 5px 5px 12px rgba(0,0,0,0.9);">WEB</span> 
         <span style="color:#ffffff; text-shadow: 4px 4px 0px #dc2626, -2px -2px 0px #2563eb, 6px 6px 12px rgba(0,0,0,0.9);">DROP</span>
     </h1>
-    <p class="text-xl text-gray-200 mb-1 max-w-2xl mx-auto font-medium" data-reveal>
-        Share files instantly with a secret PIN. Or join a <span class="text-blue-400 font-bold">Spider-Verse Room</span>!
+    <p class="text-sm sm:text-lg text-gray-200 mb-0.5 max-w-xl mx-auto font-medium" data-reveal>
+        Share files instantly with a secret PIN or join a <span class="text-blue-400 font-bold">Spider-Verse Room</span>!
     </p>
-    <p class="text-xl text-gray-200 mb-4 max-w-2xl mx-auto font-medium" data-reveal>
-        No account. No trace. <span class="text-red-500 font-bold">Self-destructs in 24 hours.</span>
+    <p class="text-xs sm:text-sm text-gray-400 mb-5 max-w-xl mx-auto" data-reveal>
+        No account. No trace. <span class="text-red-400 font-bold">Self-destructs in 24 hours.</span>
     </p>
-    <p class="text-sm text-gray-400 mb-12 italic tracking-wide" data-reveal>"With great power comes great file sharing."</p>
 
-    <div class="flex flex-col sm:flex-row gap-4 justify-center" data-reveal>
+    <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center max-w-md sm:max-w-none mx-auto w-full" data-reveal>
         <a href="{% url 'upload' %}"
-            class="btn-red text-white font-bold py-4 px-12 rounded-xl text-lg uppercase tracking-widest cta-btn" data-spidey-msg="Badi files? Spidey sambhal lega!">
+            class="btn-red text-white font-bold py-3 px-8 rounded-xl text-sm sm:text-base uppercase tracking-widest cta-btn" data-spidey-msg="Badi files? Spidey sambhal lega!">
             🕸️ Shoot a Web
         </a>
         <a href="{% url 'download' %}"
-            class="btn-blue text-white font-bold py-4 px-12 rounded-xl text-lg uppercase tracking-widest cta-btn" data-spidey-msg="PIN daal aur magic dekh!">
+            class="btn-blue text-white font-bold py-3 px-8 rounded-xl text-sm sm:text-base uppercase tracking-widest cta-btn" data-spidey-msg="PIN daal aur magic dekh!">
             🎯 Catch a Web
         </a>
     </div>
     
-    <div class="mt-8" data-reveal>
-        <button onclick="openRoomModal()" class="text-gray-300 hover:text-white font-bold py-3 px-8 rounded-xl text-md uppercase tracking-widest border border-gray-600 hover:border-gray-400 transition-colors cta-btn" data-spidey-msg="Group chat with files!">
+    <div class="mt-3" data-reveal>
+        <button onclick="openRoomModal()" class="text-gray-300 hover:text-white font-bold py-2 px-6 rounded-xl text-xs sm:text-sm uppercase tracking-widest border border-gray-600 hover:border-gray-400 transition-colors cta-btn" data-spidey-msg="Group chat with files!">
             🌐 Enter Spider-Verse Rooms
         </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mt-12 text-left" data-stagger-group>
-        <div class="spidey-card web-panel p-5" data-page-card>
+    <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-2xl mx-auto mt-6 w-full text-left" data-stagger-group>
+        <div class="spidey-card web-panel p-3 sm:p-4" data-page-card>
             <div class="shine-layer"></div>
-            <div class="text-xs uppercase tracking-widest text-gray-500 mb-1">Active Drops</div>
-            <div class="text-3xl font-extrabold text-white">{{ stats.active_files }}</div>
+            <div class="text-[9px] sm:text-xs uppercase tracking-widest text-gray-500 mb-0.5">Active</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white">{{ stats.active_files }}</div>
         </div>
-        <div class="spidey-card web-panel p-5" data-page-card>
+        <div class="spidey-card web-panel p-3 sm:p-4" data-page-card>
             <div class="shine-layer"></div>
-            <div class="text-xs uppercase tracking-widest text-gray-500 mb-1">Total Drops</div>
-            <div class="text-3xl font-extrabold text-white">{{ stats.total_files }}</div>
+            <div class="text-[9px] sm:text-xs uppercase tracking-widest text-gray-500 mb-0.5">Total Drops</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white">{{ stats.total_files }}</div>
         </div>
-        <div class="spidey-card web-panel p-5" data-page-card>
+        <div class="spidey-card web-panel p-3 sm:p-4" data-page-card>
             <div class="shine-layer"></div>
-            <div class="text-xs uppercase tracking-widest text-gray-500 mb-1">Data Shared</div>
-            <div class="text-3xl font-extrabold text-white">{{ stats.total_shared }}</div>
+            <div class="text-[9px] sm:text-xs uppercase tracking-widest text-gray-500 mb-0.5">Shared</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-white">{{ stats.total_shared }}</div>
         </div>
     </div>
 </div>
@@ -362,246 +353,5 @@
         </a>
     </div>
 </div>
-
-<!-- Spider-Verse Rooms Modals -->
-<div id="roomModalOverlay" class="fixed inset-0 z-[60] bg-black bg-opacity-80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    
-    <!-- Main Modal: Choose Action -->
-    <div id="roomMainModal" class="spidey-card web-panel p-8 w-full max-w-md relative">
-        <button onclick="closeRoomModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
-        <h3 class="text-3xl spidey-title text-white mb-2 text-center">Spider-Verse Rooms</h3>
-        <p class="text-gray-400 text-center mb-8 text-sm">Join a temporary group to chat and drop files.</p>
-        
-        <div class="flex flex-col gap-4">
-            <button onclick="showCreateRoom()" class="btn-red text-white font-bold py-4 rounded-xl text-lg uppercase tracking-widest w-full text-center">
-                🕸️ Create New Web
-            </button>
-            <button onclick="showJoinRoom()" class="btn-blue text-white font-bold py-4 rounded-xl text-lg uppercase tracking-widest w-full text-center">
-                🤝 Join Existing Web
-            </button>
-        </div>
-    </div>
-
-    <!-- Create Room Modal -->
-    <div id="createRoomModal" class="spidey-card web-panel p-8 w-full max-w-md relative hidden">
-        <button onclick="showMainRoomModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">&larr; Back</button>
-        <button onclick="closeRoomModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
-        
-        <h3 class="text-2xl spidey-title text-white mb-6 text-center mt-6">Create Web</h3>
-        <form id="createRoomForm" onsubmit="handleCreateRoom(event)">
-            {% csrf_token %}
-            <div class="mb-4">
-                <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Your Spidey Name</label>
-                <input type="text" id="createName" required class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-red-500 focus:outline-none" placeholder="e.g. Peter Parker">
-            </div>
-
-            <!-- Avatar Selection -->
-            <div class="mb-6">
-                <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wider">Choose Spider Avatar</label>
-                <div class="grid grid-cols-5 gap-2 text-center">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="createAvatar" value="classic" checked class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🔴</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Peter</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="createAvatar" value="miles" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-red-500 peer-checked:bg-red-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🖤</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Miles</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="createAvatar" value="gwen" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-pink-500 peer-checked:bg-pink-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">💖</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Gwen</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="createAvatar" value="punk" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-purple-500 peer-checked:bg-purple-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🎸</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Punk</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="createAvatar" value="2099" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-cyan-500 peer-checked:bg-cyan-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🦾</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">2099</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-red text-white font-bold py-3 rounded-xl text-md uppercase tracking-widest w-full">
-                Create Room
-            </button>
-        </form>
-    </div>
-
-    <!-- Join Room Modal -->
-    <div id="joinRoomModal" class="spidey-card web-panel p-8 w-full max-w-md relative hidden">
-        <button onclick="showMainRoomModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">&larr; Back</button>
-        <button onclick="closeRoomModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
-        
-        <h3 class="text-2xl spidey-title text-white mb-6 text-center mt-6">Join Web</h3>
-        <form id="joinRoomForm" onsubmit="handleJoinRoom(event)">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Room Code</label>
-                <input type="text" id="joinCode" required maxlength="6" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white text-center text-2xl tracking-[0.5em] focus:border-blue-500 focus:outline-none" placeholder="------">
-            </div>
-            <div class="mb-4">
-                <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wider">Your Spidey Name</label>
-                <input type="text" id="joinName" required class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-blue-500 focus:outline-none" placeholder="e.g. Miles Morales">
-            </div>
-
-            <!-- Avatar Selection for Join -->
-            <div class="mb-6">
-                <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wider">Choose Spider Avatar</label>
-                <div class="grid grid-cols-5 gap-2 text-center">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="joinAvatar" value="classic" checked class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🔴</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Peter</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="joinAvatar" value="miles" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🖤</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Miles</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="joinAvatar" value="gwen" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-pink-500 peer-checked:bg-pink-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">💖</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Gwen</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="joinAvatar" value="punk" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-purple-500 peer-checked:bg-purple-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🎸</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">Punk</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="joinAvatar" value="2099" class="hidden peer">
-                        <div class="p-2 rounded-xl bg-gray-900 border-2 border-gray-700 peer-checked:border-cyan-500 peer-checked:bg-cyan-950/60 transition-all hover:scale-105">
-                            <span class="text-xl block">🦾</span>
-                            <span class="text-[9px] text-gray-300 font-bold block mt-1 truncate">2099</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <p id="joinError" class="text-red-500 text-sm text-center mb-4 hidden"></p>
-            <button type="submit" class="btn-blue text-white font-bold py-3 rounded-xl text-md uppercase tracking-widest w-full">
-                Join Room
-            </button>
-        </form>
-    </div>
-</div>
-
-<script>
-    function openRoomModal() {
-        document.getElementById('roomModalOverlay').classList.remove('hidden');
-        showMainRoomModal();
-    }
-    
-    function closeRoomModal() {
-        document.getElementById('roomModalOverlay').classList.add('hidden');
-    }
-    
-    function hideAllModals() {
-        document.getElementById('roomMainModal').classList.add('hidden');
-        document.getElementById('createRoomModal').classList.add('hidden');
-        document.getElementById('joinRoomModal').classList.add('hidden');
-        document.getElementById('joinError').classList.add('hidden');
-    }
-    
-    function showMainRoomModal() {
-        hideAllModals();
-        document.getElementById('roomMainModal').classList.remove('hidden');
-    }
-    
-    function showCreateRoom() {
-        hideAllModals();
-        document.getElementById('createRoomModal').classList.remove('hidden');
-        document.getElementById('createName').focus();
-    }
-    
-    function showJoinRoom() {
-        hideAllModals();
-        document.getElementById('joinRoomModal').classList.remove('hidden');
-        document.getElementById('joinCode').focus();
-    }
-    
-    async function handleCreateRoom(e) {
-        e.preventDefault();
-        const name = document.getElementById('createName').value;
-        const avatar = document.querySelector('input[name="createAvatar"]:checked')?.value || 'classic';
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        
-        try {
-            const fd = new FormData();
-            fd.append('sender_name', name);
-            fd.append('avatar', avatar);
-            
-            const response = await fetch('{% url "create_room" %}', {
-                method: 'POST',
-                body: fd,
-                headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}
-            });
-            const data = await response.json();
-            if(data.status === 'success') {
-                window.location.href = `/room/${data.room_code}/`;
-            } else {
-                alert(data.message);
-            }
-        } catch(err) {
-            alert('Something went wrong!');
-        }
-    }
-    
-    async function handleJoinRoom(e) {
-        e.preventDefault();
-        const code = document.getElementById('joinCode').value;
-        const name = document.getElementById('joinName').value;
-        const avatar = document.querySelector('input[name="joinAvatar"]:checked')?.value || 'classic';
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const errEl = document.getElementById('joinError');
-        
-        try {
-            const fd = new FormData();
-            fd.append('room_code', code);
-            fd.append('sender_name', name);
-            fd.append('avatar', avatar);
-            
-            const response = await fetch('{% url "join_room" %}', {
-                method: 'POST',
-                body: fd,
-                headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}
-            });
-            const data = await response.json();
-            if(data.status === 'success') {
-                window.location.href = `/room/${data.room_code}/`;
-            } else {
-                errEl.innerText = data.message;
-                errEl.classList.remove('hidden');
-            }
-        } catch(err) {
-            errEl.innerText = 'Something went wrong!';
-            errEl.classList.remove('hidden');
-        }
-    }
-</script>
 
 {% endblock %}

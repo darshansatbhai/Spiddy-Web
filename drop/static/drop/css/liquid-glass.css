@@ -1,0 +1,592 @@
+/* ============================================================================
+   SpiddyWeb Liquid Glass UI (Vanilla Port inspired by bilalgursen/liquid-glass)
+   - True glass lens layering: optical refraction + frosted backdrop + specular rim
+   - Damped spring motion driven by liquid-glass.js (60fps RAF)
+   - Tuned for SpiddyWeb's dark Spider-Verse red (#E23636) / blue (#518CCA) palette
+   ============================================================================ */
+
+:root {
+    --lg-red: #E23636;
+    --lg-blue: #518CCA;
+    --lg-glass-bg: rgba(18, 20, 28, 0.44);
+    --lg-glass-bg-hover: rgba(24, 27, 38, 0.56);
+    --lg-border-top: rgba(255, 255, 255, 0.34);
+    --lg-border-side: rgba(255, 255, 255, 0.14);
+    --lg-border-bottom: rgba(255, 255, 255, 0.10);
+    --lg-lens-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.10) 48%,
+        rgba(255, 255, 255, 0.06) 100%
+    );
+    --lg-shadow-shell:
+        0 18px 46px -8px rgba(0, 0, 0, 0.65),
+        0 4px 14px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 22px rgba(255, 255, 255, 0.05);
+}
+
+/* Give page body clearance so floating tab bar never covers footer content */
+body.has-floating-tabs {
+    padding-bottom: 96px;
+}
+
+/* Keep Spidey fact bubble compact & strictly in wide-desktop side margins */
+body.has-floating-tabs .comic-bubble {
+    bottom: 88px !important;
+    right: 16px !important;
+    max-width: 240px !important;
+    padding: 10px 14px !important;
+    font-size: 11px !important;
+}
+
+@media (max-width: 1023px) {
+    body.has-floating-tabs .comic-bubble {
+        display: none !important;
+    }
+}
+
+body.has-floating-tabs #pwaInstallBanner {
+    bottom: 84px !important;
+}
+
+@media (max-width: 640px) {
+    body.has-floating-tabs {
+        padding-bottom: 80px;
+    }
+}
+
+/* ============================================================================
+   1. FLOATING LIQUID GLASS TAB BAR (GlassTabs / GlassLens equivalent)
+   ============================================================================ */
+.lg-tabbar-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    transform: translateX(-50%);
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    max-width: calc(100vw - 20px);
+    padding: 0 4px;
+}
+
+.lg-tabbar {
+    pointer-events: auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 9999px;
+    background: var(--lg-glass-bg);
+    box-shadow: var(--lg-shadow-shell);
+    border-top: 1px solid var(--lg-border-top);
+    border-left: 1px solid var(--lg-border-side);
+    border-right: 1px solid var(--lg-border-side);
+    border-bottom: 1px solid var(--lg-border-bottom);
+    backdrop-filter: blur(24px) saturate(195%) brightness(1.06);
+    -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.06);
+    overflow: hidden;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: grab;
+    transition: box-shadow 0.35s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-tabbar.is-scrubbing {
+    cursor: grabbing;
+    transform: scale(1.025);
+    box-shadow:
+        0 24px 60px -6px rgba(0, 0, 0, 0.78),
+        0 0 34px rgba(226, 54, 54, 0.26),
+        0 0 34px rgba(81, 140, 202, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 0 28px rgba(255, 255, 255, 0.10);
+}
+
+/* Chromatic refraction sheen layer sitting *behind* tab text */
+.lg-tabbar::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(
+            180px 70px at var(--lg-px, 50%) var(--lg-py, 0%),
+            rgba(255, 255, 255, 0.22),
+            rgba(226, 54, 54, 0.08) 42%,
+            rgba(81, 140, 202, 0.08) 70%,
+            transparent 100%
+        ),
+        linear-gradient(
+            125deg,
+            rgba(255, 255, 255, 0.14) 0%,
+            transparent 32%,
+            transparent 68%,
+            rgba(81, 140, 202, 0.12) 100%
+        );
+    opacity: 0.9;
+}
+
+/* Subtle bottom chromatic rim */
+.lg-tabbar::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    border: 1px solid transparent;
+    background: linear-gradient(
+        90deg,
+        rgba(226, 54, 54, 0.28),
+        rgba(255, 255, 255, 0.16),
+        rgba(81, 140, 202, 0.28)
+    ) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+}
+
+/* Optical SVG refraction plate (applies displacement to backdrop only, never text) */
+.lg-tabbar-refract {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    backdrop-filter: url(#spiddy-liquid-refraction) blur(4px) saturate(160%);
+    -webkit-backdrop-filter: blur(4px) saturate(160%);
+    opacity: 0.45;
+}
+
+.lg-tabbar:hover {
+    box-shadow:
+        0 22px 54px -6px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(226, 54, 54, 0.18),
+        0 0 28px rgba(81, 140, 202, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 26px rgba(255, 255, 255, 0.08);
+}
+
+/* The traveling liquid glass lens */
+.lg-lens {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    width: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: var(--lg-lens-bg);
+    backdrop-filter: blur(14px) saturate(210%) brightness(1.18);
+    -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.62);
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.35),
+        inset 0 2px 5px rgba(255, 255, 255, 0.34),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.22);
+    transform-origin: center center;
+    will-change: transform, width, opacity;
+}
+
+/* Top specular pill gleam inside the lens */
+.lg-lens::before {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 2px;
+    height: 44%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+/* Per-tab lens tint accents */
+.lg-lens[data-tint="rooms"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(168, 85, 247, 0.20) 55%, rgba(255, 255, 255, 0.08));
+    box-shadow:
+        0 6px 22px rgba(168, 85, 247, 0.32),
+        inset 0 2px 6px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 10px rgba(168, 85, 247, 0.24);
+}
+
+.lg-lens[data-tint="upload"] {
+    background: linear-gradient(180deg, rgba(255, 165, 165, 0.34), rgba(226, 54, 54, 0.34) 52%, rgba(180, 28, 28, 0.24));
+    box-shadow:
+        0 6px 24px rgba(226, 54, 54, 0.42),
+        inset 0 2px 6px rgba(255, 235, 235, 0.46),
+        inset 0 -3px 10px rgba(226, 54, 54, 0.30);
+}
+
+.lg-lens[data-tint="download"] {
+    background: linear-gradient(180deg, rgba(180, 215, 255, 0.34), rgba(81, 140, 202, 0.34) 52%, rgba(36, 86, 140, 0.24));
+    box-shadow:
+        0 6px 24px rgba(81, 140, 202, 0.42),
+        inset 0 2px 6px rgba(235, 245, 255, 0.46),
+        inset 0 -3px 10px rgba(81, 140, 202, 0.30);
+}
+
+.lg-tab {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    outline: none;
+    transition: color 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.lg-tab:hover {
+    color: #ffffff;
+}
+
+.lg-tab:active {
+    transform: scale(0.94);
+}
+
+.lg-tab:focus-visible {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+
+.lg-tab.is-active {
+    color: #ffffff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lg-tab-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lg-tab:hover .lg-tab-icon,
+.lg-tab.is-active .lg-tab-icon {
+    transform: scale(1.12);
+}
+
+@media (max-width: 480px) {
+    .lg-tabbar {
+        padding: 5px;
+        gap: 2px;
+    }
+    .lg-tab {
+        padding: 10px 14px;
+        font-size: 11px;
+        gap: 5px;
+        letter-spacing: 0.03em;
+    }
+    .lg-tab-icon {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+/* ============================================================================
+   2. LIQUID GLASS SLIDE TO CONFIRM (GlassSlideToConfirm equivalent)
+   ============================================================================ */
+.lg-slide {
+    --lg-slide-accent: 226, 54, 54;   /* RGB for red (upload) default */
+    --lg-slide-accent2: 255, 110, 110;
+    position: relative;
+    width: 100%;
+    height: 52px;
+    border-radius: 9999px;
+    padding: 4px;
+    background: rgba(14, 16, 24, 0.56);
+    border-top: 1px solid rgba(255, 255, 255, 0.26);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        inset 0 3px 12px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(var(--lg-slide-accent), 0.18),
+        0 8px 26px rgba(0, 0, 0, 0.35),
+        0 0 24px rgba(var(--lg-slide-accent), 0.14);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    isolation: isolate;
+    transition: box-shadow 0.3s ease, opacity 0.25s ease, border-color 0.3s ease;
+}
+
+.lg-slide[data-variant="download"] {
+    --lg-slide-accent: 81, 140, 202;
+    --lg-slide-accent2: 140, 196, 255;
+}
+
+.lg-slide[data-variant="upload"] {
+    --lg-slide-accent: 226, 54, 54;
+    --lg-slide-accent2: 255, 118, 118;
+}
+
+.lg-slide:hover:not(.is-disabled):not(.is-busy) {
+    box-shadow:
+        inset 0 3px 12px rgba(0, 0, 0, 0.52),
+        inset 0 0 0 1px rgba(var(--lg-slide-accent), 0.36),
+        0 10px 30px rgba(0, 0, 0, 0.42),
+        0 0 32px rgba(var(--lg-slide-accent), 0.26);
+}
+
+/* Liquid fill ribbon trailing behind the glass thumb */
+.lg-slide-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 0px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+        90deg,
+        rgba(var(--lg-slide-accent), 0.14) 0%,
+        rgba(var(--lg-slide-accent), 0.44) 70%,
+        rgba(var(--lg-slide-accent2), 0.56) 100%
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    will-change: width;
+}
+
+/* Track shimmer label */
+.lg-slide-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 64px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 2;
+    color: rgba(255, 255, 255, 0.88);
+    background: linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.55) 38%,
+        rgba(255, 255, 255, 1) 50%,
+        rgba(255, 255, 255, 0.55) 62%,
+        rgba(255, 255, 255, 0.45) 100%
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: lg-shimmer 2.8s linear infinite;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    will-change: opacity, transform;
+}
+
+.lg-slide.is-busy .lg-slide-label,
+.lg-slide.is-done .lg-slide-label,
+.lg-slide.is-error .lg-slide-label,
+.lg-slide.is-disabled .lg-slide-label {
+    animation: none;
+    -webkit-text-fill-color: #ffffff;
+    background: none;
+    padding: 0 24px;
+}
+
+.lg-slide.is-done {
+    --lg-slide-accent: 34, 197, 94;
+    --lg-slide-accent2: 110, 231, 183;
+    box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(34, 197, 94, 0.55),
+        0 0 32px rgba(34, 197, 94, 0.36);
+}
+
+.lg-slide.is-error {
+    --lg-slide-accent: 239, 68, 68;
+    --lg-slide-accent2: 248, 113, 113;
+}
+
+.lg-slide.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Status icon inside label when busy / done */
+.lg-slide-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(255, 255, 255, 0.32);
+    border-top-color: #ffffff;
+    border-radius: 9999px;
+    animation: lg-spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+/* Draggable frosted glass thumb */
+.lg-slide-thumb {
+    position: relative;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    color: #ffffff;
+    background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.50) 0%,
+        rgba(var(--lg-slide-accent), 0.72) 48%,
+        rgba(var(--lg-slide-accent), 0.92) 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.78);
+    border-left: 1px solid rgba(255, 255, 255, 0.42);
+    border-right: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(var(--lg-slide-accent), 0.52),
+        inset 0 2px 6px rgba(255, 255, 255, 0.58),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(12px) saturate(210%);
+    -webkit-backdrop-filter: blur(12px) saturate(210%);
+    outline: none;
+    transform-origin: center center;
+    will-change: transform;
+    touch-action: none;
+    transition: box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.lg-slide-thumb::before {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    top: 3px;
+    height: 40%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+.lg-slide-thumb:hover:not(:disabled) {
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.46),
+        0 0 30px rgba(var(--lg-slide-accent), 0.72),
+        inset 0 2px 8px rgba(255, 255, 255, 0.70),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.lg-slide-thumb:active {
+    cursor: grabbing;
+}
+
+.lg-slide-thumb:focus-visible {
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.72),
+        0 0 26px rgba(var(--lg-slide-accent), 0.65);
+}
+
+.lg-slide.is-busy .lg-slide-thumb,
+.lg-slide.is-done .lg-slide-thumb {
+    cursor: default;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lg-slide.is-disabled .lg-slide-thumb {
+    cursor: not-allowed;
+}
+
+/* Subtle chevron bounce hint inside thumb */
+.lg-slide:not(.is-dragging):not(.is-busy):not(.is-done):not(.is-disabled) .lg-slide-chevrons {
+    animation: lg-nudge 1.9s ease-in-out infinite;
+}
+
+@keyframes lg-shimmer {
+    0% { background-position: 180% 0; }
+    100% { background-position: -60% 0; }
+}
+
+@keyframes lg-nudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(3px); }
+}
+
+@keyframes lg-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes lg-shake {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-8px); }
+    36% { transform: translateX(8px); }
+    54% { transform: translateX(-5px); }
+    72% { transform: translateX(5px); }
+    90% { transform: translateX(-2px); }
+}
+
+.lg-slide.is-shake {
+    animation: lg-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Mobile polish */
+@media (max-width: 480px) {
+    .lg-slide {
+        height: 48px;
+    }
+    .lg-slide-thumb {
+        width: 40px;
+        height: 40px;
+    }
+    .lg-slide-label {
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        padding: 0 50px;
+    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .lg-slide-label,
+    .lg-slide-chevrons {
+        animation: none !important;
+    }
+}
