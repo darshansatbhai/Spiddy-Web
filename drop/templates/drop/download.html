@@ -453,17 +453,35 @@
         }
 
         pinBoxes.forEach((box, index) => {
+            box.dataset.prev = box.value || '';
+
+            box.addEventListener('focus', () => {
+                box.dataset.prev = box.value || '';
+                box.select();
+            });
+
             box.addEventListener('input', (e) => {
                 const digits = box.value.replace(/[^0-9]/g, '');
-                if (digits.length > 1) {
-                    // Handle Android/iOS keyboard paste or autofill into a single box
-                    for (let i = 0; i < digits.length && (index + i) < pinBoxes.length; i++) {
-                        pinBoxes[index + i].value = digits[i];
+                const prev = box.dataset.prev || '';
+
+                if (digits.length === 2 && prev.length === 1 && e.inputType !== 'insertFromPaste') {
+                    // User typed a new digit into an already-filled box: keep only the new digit in this box
+                    const updated = digits.startsWith(prev) ? digits.slice(1) : digits.slice(0, 1);
+                    box.value = updated;
+                    box.dataset.prev = updated;
+                    if (index < pinBoxes.length - 1) pinBoxes[index + 1].focus();
+                } else if (digits.length > 1) {
+                    // Handle Android/iOS keyboard paste or SMS/OTP autofill into a single box
+                    const startIdx = (digits.length === 6) ? 0 : index;
+                    for (let i = 0; i < digits.length && (startIdx + i) < pinBoxes.length; i++) {
+                        pinBoxes[startIdx + i].value = digits[i];
+                        pinBoxes[startIdx + i].dataset.prev = digits[i];
                     }
-                    const nextIdx = Math.min(pinBoxes.length - 1, index + digits.length);
+                    const nextIdx = Math.min(pinBoxes.length - 1, startIdx + digits.length);
                     pinBoxes[nextIdx].focus();
                 } else {
                     box.value = digits;
+                    box.dataset.prev = digits;
                     if (box.value && index < pinBoxes.length - 1) {
                         pinBoxes[index + 1].focus();
                     }
@@ -486,6 +504,7 @@
                 for (let i = 0; i < numbers.length; i++) {
                     if (pinBoxes[i]) {
                         pinBoxes[i].value = numbers[i];
+                        pinBoxes[i].dataset.prev = numbers[i];
                         if (i < pinBoxes.length - 1) pinBoxes[i + 1].focus();
                     }
                 }
@@ -504,6 +523,23 @@
 
                 const existingError = form.parentElement.querySelector('#serverErrorMsg');
                 if (existingError) existingError.remove();
+
+                if (hiddenPin.value.length !== 6) {
+                    if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('error', form);
+                    if (pinContainer) {
+                        pinContainer.classList.remove('animate-pin-shake');
+                        void pinContainer.offsetWidth;
+                        pinContainer.classList.add('animate-pin-shake');
+                    }
+                    const newError = document.createElement('div');
+                    newError.id = 'serverErrorMsg';
+                    newError.className = 'bg-[#09090B] border border-[#E11D2E]/60 text-[#E11D2E] p-3 rounded-xl mb-3 text-xs text-center font-medium';
+                    newError.textContent = 'Enter all 6 digits of the PIN first.';
+                    form.parentNode.insertBefore(newError, form);
+                    const firstEmpty = Array.from(pinBoxes).find(b => !b.value) || pinBoxes[0];
+                    firstEmpty.focus();
+                    return;
+                }
 
                 if (retrieveBtn) {
                     retrieveBtn.disabled = true;

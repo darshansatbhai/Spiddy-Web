@@ -58,8 +58,9 @@
                 class="rounded-xl border border-[#F4F1EA]/15 bg-[#111113] focus-within:border-[#F4F1EA]/40 transition-colors p-1.5 flex items-center gap-2 max-w-md mx-auto md:mx-0" data-reveal>
                 {% csrf_token %}
                 <span class="pl-2.5 text-[#6B665F] font-mono text-xs shrink-0 select-none">PIN</span>
-                <input type="text" name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required
+                <input type="text" name="pin" inputmode="numeric" maxlength="12" pattern="[0-9]{6}" required
                     autocomplete="off" placeholder="Enter 6-digit code"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);"
                     class="flex-1 min-w-0 bg-transparent text-sm font-mono font-semibold tracking-[0.22em] text-[#F4F1EA] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#6B665F] focus:outline-none px-1 py-1.5">
                 <button type="submit"
                     class="shrink-0 rounded-lg bg-[#E11D2E] hover:bg-[#c81626] active:scale-[0.97] text-[#F4F1EA] text-xs font-semibold px-4 py-2 transition-all">
