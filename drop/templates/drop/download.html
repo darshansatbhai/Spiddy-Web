@@ -23,83 +23,87 @@
     </div>
 
     {% if file_info.previewable %}
-    <div class="mb-3 rounded-xl overflow-hidden border border-gray-700/80 bg-gray-950 p-1.5 shadow-xl" data-reveal>
-        <div class="flex items-center justify-between px-2.5 py-1 border-b border-gray-800 text-[11px] text-gray-400 font-semibold mb-1.5">
-            <span class="flex items-center gap-1.5 text-red-400">👁️ Preview ({{ file_info.preview_type|upper }})</span>
-            <span class="text-blue-400 uppercase tracking-widest text-[9px] bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-500/30">Live</span>
+    <div class="mb-3 rounded-xl overflow-hidden border border-[#F4F1EA]/12 bg-[#09090B] p-1.5 w-full max-w-full" data-reveal>
+        <div class="flex items-center justify-between px-2.5 py-1 border-b border-[#F4F1EA]/10 text-[10px] font-mono text-[#9E988E] mb-1.5">
+            <span>PREVIEW &middot; {{ file_info.preview_type|upper }}</span>
+            <span class="text-[#E11D2E] uppercase tracking-widest text-[9px]">Live</span>
         </div>
         {% if file_info.preview_type == 'image' %}
-        <div class="relative group cursor-pointer overflow-hidden rounded-lg">
+        <div class="relative overflow-hidden rounded-lg bg-[#09090B]">
             <img src="{% url 'file_preview' file_info.pin %}" alt="Preview for {{ file_info.name }}"
-                class="w-full max-h-40 object-contain rounded-lg hover:scale-105 transition-transform duration-300">
+                class="w-full max-h-40 object-contain rounded-lg">
         </div>
         {% elif file_info.preview_type == 'video' %}
-        <video controls class="w-full rounded-lg max-h-44 bg-black" src="{% url 'file_preview' file_info.pin %}"></video>
+        <video controls class="w-full rounded-lg max-h-44 bg-[#09090B]" src="{% url 'file_preview' file_info.pin %}"></video>
         {% elif file_info.preview_type == 'audio' %}
-        <div class="p-2.5 bg-gray-900 rounded-lg text-center space-y-1">
-            <span class="text-2xl block">🎵</span>
+        <div class="p-2.5 bg-[#111113] rounded-lg text-center">
             <audio controls class="w-full" src="{% url 'file_preview' file_info.pin %}"></audio>
         </div>
         {% elif file_info.preview_type == 'pdf' %}
-        <iframe src="{% url 'file_preview' file_info.pin %}#toolbar=0" class="w-full h-44 rounded-lg bg-gray-950 border border-gray-800"></iframe>
+        <iframe src="{% url 'file_preview' file_info.pin %}#toolbar=0" class="w-full max-w-full h-44 rounded-lg bg-[#09090B] border border-[#F4F1EA]/10 block"></iframe>
         {% elif file_info.preview_type == 'text' %}
-        <iframe src="{% url 'file_preview' file_info.pin %}" class="w-full h-36 rounded-lg bg-gray-900 text-gray-200 border border-gray-800 p-2"></iframe>
+        <iframe src="{% url 'file_preview' file_info.pin %}" class="w-full max-w-full h-32 rounded-lg bg-[#F4F1EA] text-[#09090B] border border-[#F4F1EA]/10 block"></iframe>
         {% endif %}
     </div>
     {% endif %}
 
-    <div class="bg-gray-900 border border-gray-700 rounded-xl p-3.5 mb-3 space-y-2" data-reveal>
-        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
-            <span class="text-gray-500 text-[10px] uppercase tracking-widest">File</span>
-            <span class="text-white font-bold text-xs sm:text-sm truncate max-w-[220px]" title="{{ file_info.name }}">{{
-                file_info.name }}</span>
+    {% if error %}
+    <div id="serverErrorMsg" class="bg-[#09090B] border border-[#E11D2E]/60 text-[#E11D2E] p-3 rounded-xl mb-3 text-xs text-center font-medium">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="rounded-xl border border-[#F4F1EA]/12 bg-[#09090B] p-3.5 mb-3 space-y-2" data-reveal>
+        <div class="flex justify-between items-center border-b border-[#F4F1EA]/10 pb-1.5 gap-3">
+            <span class="text-[#6B665F] font-mono text-[10px] uppercase tracking-widest shrink-0">File</span>
+            <span class="text-[#F4F1EA] font-semibold text-xs sm:text-sm truncate max-w-[240px]" title="{{ file_info.name }}">{{ file_info.name }}</span>
         </div>
-        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
-            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Size</span>
-            <span class="text-blue-400 font-bold text-xs sm:text-sm">{{ file_info.size }}</span>
+        <div class="flex justify-between items-center border-b border-[#F4F1EA]/10 pb-1.5">
+            <span class="text-[#6B665F] font-mono text-[10px] uppercase tracking-widest">Size</span>
+            <span class="text-[#F4F1EA] font-mono font-semibold text-xs sm:text-sm">{{ file_info.size }}</span>
         </div>
         <div class="flex justify-between items-center">
-            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Expires In</span>
-            <span class="text-red-400 font-bold font-mono text-base" id="countdown">--:--:--</span>
+            <span class="text-[#6B665F] font-mono text-[10px] uppercase tracking-widest">Expires In</span>
+            <span class="text-[#E11D2E] font-bold font-mono text-base" id="countdown">--:--:--</span>
         </div>
-        <div class="flex justify-between items-center border-t border-gray-800 pt-1.5">
-            <span class="text-gray-500 text-[10px] uppercase tracking-widest">Mode</span>
-            <span class="text-white font-bold text-xs">{% if file_info.one_time %}<span class="text-yellow-400">⚡ One-time delete</span>{% else %}Reusable until expiry{% endif %}</span>
+        <div class="flex justify-between items-center border-t border-[#F4F1EA]/10 pt-1.5">
+            <span class="text-[#6B665F] font-mono text-[10px] uppercase tracking-widest">Mode</span>
+            <span class="text-[#C7C2B8] font-mono text-xs">{% if file_info.one_time %}<span class="text-[#E11D2E] font-semibold">One-time burn</span>{% else %}Reusable until expiry{% endif %}</span>
         </div>
     </div>
 
     {% if file_info.has_password %}
-    <div class="mb-3 bg-yellow-950/40 border border-yellow-500/50 rounded-xl p-3" data-reveal>
-        <label class="block text-[10px] uppercase tracking-widest text-yellow-400 font-bold mb-1.5">🔒 Passcode Required</label>
-        <input type="password" id="downloadPassword" placeholder="Enter drop password..."
-            class="w-full bg-gray-900 border border-yellow-500 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-400">
+    <div class="mb-3 bg-[#09090B] border border-[#E11D2E]/40 rounded-xl p-3" data-reveal>
+        <label class="block text-[10px] font-mono uppercase tracking-widest text-[#E11D2E] font-bold mb-1.5">Passcode Required</label>
+        <input type="password" id="downloadPassword" placeholder="Enter drop passcode..."
+            class="w-full bg-[#111113] border border-[#F4F1EA]/15 rounded-lg px-3 py-2 text-sm text-[#F4F1EA] placeholder-[#6B665F] focus:outline-none focus:border-[#E11D2E]">
     </div>
     {% endif %}
 
     <!-- Progress -->
     <div id="progressContainer" class="hidden mb-3" data-reveal>
-        <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-gray-400" id="progressBytes">0 B / {{ file_info.size }}</span>
-            <span class="text-blue-400 font-bold" id="downloadSpeed">-- KB/s</span>
+        <div class="flex justify-between text-[11px] font-mono mb-1">
+            <span class="text-[#9E988E]" id="progressBytes">0 B / {{ file_info.size }}</span>
+            <span class="text-[#3B82C4] font-semibold" id="downloadSpeed">-- KB/s</span>
         </div>
-        <div class="bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-700">
+        <div class="bg-[#09090B] rounded-full h-2.5 overflow-hidden border border-[#F4F1EA]/12">
             <div id="progressBar" class="h-full rounded-full transition-all duration-150"
-                style="width:0%;background:linear-gradient(90deg,#E23636,#518CCA);"></div>
+                style="width:0%;background:#3B82C4;"></div>
         </div>
-        <div class="text-center text-white font-bold text-xs mt-1" id="progressPercent">0%</div>
+        <div class="text-center text-[#F4F1EA] font-mono font-bold text-xs mt-1" id="progressPercent">0%</div>
     </div>
 
     <div id="successMsg"
-        class="hidden bg-green-900/50 border border-green-500 text-green-200 p-2.5 rounded-lg mb-3 text-xs text-center font-semibold">
-        ✅ File downloaded successfully!</div>
+        class="hidden bg-[#09090B] border border-[#F4F1EA]/25 text-[#F4F1EA] p-2.5 rounded-xl mb-3 text-xs text-center font-medium">
+        File saved cleanly to your device.</div>
     
-    <!-- One-time Multiverse Dissolve Alert -->
-    <div id="dissolveMsg" class="hidden bg-red-950/80 border-2 border-red-500 text-red-200 p-2.5 rounded-xl mb-3 text-xs text-center font-bold tracking-wide shadow-[0_0_25px_rgba(226,54,54,0.5)]">
-        💥 SNAP! This was a One-Time Drop. The file has dissolved and self-destructed!
+    <!-- One-time Destruction Receipt -->
+    <div id="dissolveMsg" class="hidden bg-[#09090B] border border-[#E11D2E]/50 text-[#F4F1EA] p-3 rounded-xl mb-3 text-xs text-center font-mono">
+        PIN {{ file_info.pin }} invalidated &middot; File permanently purged.
     </div>
 
     <div id="errorMsg"
-        class="hidden bg-red-900/50 border border-red-500 text-red-200 p-2.5 rounded-lg mb-3 text-xs text-center font-semibold">
+        class="hidden bg-[#09090B] border border-[#E11D2E]/60 text-[#E11D2E] p-2.5 rounded-xl mb-3 text-xs text-center font-medium">
     </div>
 
     <!-- Liquid Glass Slide to Download -->
@@ -119,7 +123,7 @@
     <button type="button" id="downloadBtn" class="hidden" tabindex="-1" aria-hidden="true">Download</button>
 
     <div class="mt-3 text-center">
-        <a href="{% url 'download' %}" class="text-gray-500 hover:text-gray-400 text-xs underline underline-offset-4">←
+        <a href="{% url 'download' %}" class="text-[#9E988E] hover:text-[#F4F1EA] text-xs underline underline-offset-4 transition-colors">&larr;
             Try another PIN</a>
     </div>
 </div>
@@ -363,62 +367,51 @@
     </div>
 
     {% if error %}
-    <div id="serverErrorMsg" class="bg-red-900/50 border border-red-500 text-red-200 p-3 rounded-lg mb-3 text-xs text-center font-semibold">
+    <div id="serverErrorMsg" class="bg-[#09090B] border border-[#E11D2E]/60 text-[#E11D2E] p-3 rounded-xl mb-3 text-xs text-center font-medium">
         {{ error }}
     </div>
     {% endif %}
 
     <style>
-        @keyframes spin-fast {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        @keyframes pin-shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
         }
-        .animate-spin-fast {
-            animation: spin-fast 0.6s linear infinite;
+        .animate-pin-shake {
+            animation: pin-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
         }
-
-        @keyframes destruct-0 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(150px, 0) rotate(180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(150px, 0) rotate(360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-        @keyframes destruct-1 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(90px, -20px) rotate(-180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(90px, -20px) rotate(-360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-        @keyframes destruct-2 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(30px, 20px) rotate(180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(30px, 20px) rotate(360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-        @keyframes destruct-3 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(-30px, -20px) rotate(-180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(-30px, -20px) rotate(-360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-        @keyframes destruct-4 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(-90px, 20px) rotate(180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(-90px, 20px) rotate(360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-        @keyframes destruct-5 { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 50% { transform: translate(-150px, 0) rotate(-180deg) scale(0.5); opacity: 0.8; } 100% { transform: translate(-150px, 0) rotate(-360deg) scale(1.5); opacity: 0; filter: blur(5px); } }
-
-        .destruct-0 { animation: destruct-0 0.6s ease-in forwards; }
-        .destruct-1 { animation: destruct-1 0.6s ease-in forwards; }
-        .destruct-2 { animation: destruct-2 0.6s ease-in forwards; }
-        .destruct-3 { animation: destruct-3 0.6s ease-in forwards; }
-        .destruct-4 { animation: destruct-4 0.6s ease-in forwards; }
-        .destruct-5 { animation: destruct-5 0.6s ease-in forwards; }
 
         @keyframes pop-tick {
-            0% { transform: scale(0); opacity: 0; }
-            50% { transform: scale(1.2); opacity: 1; }
+            0% { transform: scale(0.7); opacity: 0; }
+            60% { transform: scale(1.06); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop-tick {
-            animation: pop-tick 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: pop-tick 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
     </style>
 
     <form id="pinForm" action="{% url 'download' %}" method="post" class="space-y-3 text-center" data-reveal>
         {% csrf_token %}
         <div class="relative w-full flex justify-center py-1" id="pin-wrapper">
-            <div class="flex justify-center gap-1.5 sm:gap-2.5 relative z-10" id="pin-container">
-                <!-- 6 PIN Boxes (Blue theme when typing) -->
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
-                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-gray-900 border-2 border-gray-700 rounded-xl text-center text-xl sm:text-2xl font-bold text-white focus:border-blue-500 focus:bg-gray-800 focus:ring-4 focus:ring-blue-500/30 transition-all duration-200 outline-none shadow-[0_4px_15px_rgba(0,0,0,0.5)] placeholder-gray-700" placeholder="•">
+            <div class="flex justify-center gap-1.5 sm:gap-2.5 relative z-10 transition-all duration-200" id="pin-container">
+                <!-- 6 PIN Boxes -->
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
+                <input type="text" maxlength="6" inputmode="numeric" autocomplete="off" class="pin-box w-10 h-12 sm:w-12 sm:h-14 bg-[#09090B] border border-[#F4F1EA]/15 rounded-xl text-center text-xl sm:text-2xl font-mono font-bold text-[#F4F1EA] focus:border-[#3B82C4] focus:bg-[#161619] transition-all duration-150 outline-none placeholder-[#6B665F]" placeholder="•">
             </div>
             
-            <!-- Success Tick (Hidden by default) -->
-            <div id="success-tick" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none z-20 scale-0">
-                <div class="w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-[0_0_20px_#22c55e]">
-                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path>
+            <!-- Clean Minimal Success Check -->
+            <div id="success-tick" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none z-20">
+                <div class="w-12 h-12 rounded-full border border-[#F4F1EA]/25 bg-[#09090B] flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6 text-[#3B82C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
             </div>
@@ -426,17 +419,17 @@
         <input type="hidden" name="pin" id="hiddenPin" required pattern="[0-9]{6}">
         
         <input type="password" name="password" placeholder="Passcode (if drop is password-protected)"
-            class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2.5 text-center text-sm text-white focus:outline-none focus:border-blue-400 placeholder-gray-600">
+            class="w-full bg-[#09090B] border border-[#F4F1EA]/12 rounded-xl px-3 py-2.5 text-center text-sm text-[#F4F1EA] focus:outline-none focus:border-[#3B82C4] placeholder-[#6B665F]">
 
-        <button type="submit"
-            class="w-full btn-blue text-white font-bold py-2.5 px-4 rounded-xl text-base uppercase tracking-wider cta-btn" data-spidey-msg="PIN theek hai na? Let's go!">
+        <button type="submit" id="retrieveBtn"
+            class="w-full rounded-xl bg-[#3B82C4] hover:bg-[#3271ab] active:scale-[0.98] text-[#F4F1EA] font-semibold py-2.5 px-4 text-sm uppercase tracking-wider transition-all">
             Retrieve File
         </button>
     </form>
 
     <div class="mt-3 text-center">
         <a href="{% url 'upload' %}"
-            class="text-red-400 hover:text-red-300 underline underline-offset-4 text-xs font-semibold">Want to upload a
+            class="text-[#9E988E] hover:text-[#F4F1EA] underline underline-offset-4 text-xs font-medium transition-colors">Want to upload a
             file instead?</a>
     </div>
 </div>
@@ -461,11 +454,21 @@
 
         pinBoxes.forEach((box, index) => {
             box.addEventListener('input', (e) => {
-                box.value = box.value.replace(/[^0-9]/g, ''); // Numbers only
-                if (box.value && window.SpiddyHaptics) window.SpiddyHaptics.trigger('tick', box);
-                if (box.value && index < pinBoxes.length - 1) {
-                    pinBoxes[index + 1].focus();
+                const digits = box.value.replace(/[^0-9]/g, '');
+                if (digits.length > 1) {
+                    // Handle Android/iOS keyboard paste or autofill into a single box
+                    for (let i = 0; i < digits.length && (index + i) < pinBoxes.length; i++) {
+                        pinBoxes[index + i].value = digits[i];
+                    }
+                    const nextIdx = Math.min(pinBoxes.length - 1, index + digits.length);
+                    pinBoxes[nextIdx].focus();
+                } else {
+                    box.value = digits;
+                    if (box.value && index < pinBoxes.length - 1) {
+                        pinBoxes[index + 1].focus();
+                    }
                 }
+                if (digits && window.SpiddyHaptics) window.SpiddyHaptics.trigger('tick', box);
                 updateHiddenPin();
             });
 
@@ -490,159 +493,93 @@
             });
         });
         
-        // Form AJAX Submission & Animation Handling
+        // Form AJAX Submission & Clean Minimal Transition
         if (form) {
+            const retrieveBtn = document.getElementById('retrieveBtn');
+            const pinContainer = document.getElementById('pin-container');
+
             form.addEventListener('submit', async (e) => {
-                console.log("Form submitted via JS!");
                 e.preventDefault();
                 updateHiddenPin();
-                
-                // Clear any existing error messages
+
                 const existingError = form.parentElement.querySelector('#serverErrorMsg');
                 if (existingError) existingError.remove();
 
-                // 1. Initial Animation: Make them spin
+                if (retrieveBtn) {
+                    retrieveBtn.disabled = true;
+                    retrieveBtn.textContent = 'Checking PIN…';
+                }
                 pinBoxes.forEach(box => {
-                    box.classList.add('animate-spin-fast');
                     box.readOnly = true;
+                    box.style.opacity = '0.65';
                 });
 
                 const formData = new FormData(form);
-                console.log("FormData PIN:", formData.get('pin'));
-                
                 try {
                     const response = await fetch(form.action, {
                         method: 'POST',
                         body: formData,
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }
                     });
-                    
+
                     const html = await response.text();
                     const parser = new DOMParser();
                     const doc = parser.parseFromString(html, 'text/html');
-                    
-                    // Check if the response contains an error message for wrong PIN
                     const errorDiv = doc.getElementById('serverErrorMsg');
-                    
-                    if (errorDiv) {
-                        console.log("Wrong PIN detected.");
+                    const unlocked = Boolean(doc.getElementById('downloadSlider'));
+
+                    if (!unlocked && errorDiv) {
                         if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('error', form);
-                        // WRONG PIN -> Destruct Animation
-                        pinBoxes.forEach((box, i) => {
-                            box.classList.remove('animate-spin-fast');
-                            box.classList.add(`destruct-${i}`);
-                        });
-                        
-                        setTimeout(() => {
-                            pinBoxes.forEach((box, i) => {
-                                box.classList.remove(`destruct-${i}`);
-                                box.value = ''; 
-                                box.readOnly = false;
-                                // Flash red
-                                box.classList.remove('border-gray-700', 'focus:border-blue-500');
-                                box.classList.add('border-red-500', 'bg-red-900', 'text-red-500');
-                                setTimeout(() => {
-                                    box.classList.remove('border-red-500', 'bg-red-900', 'text-red-500');
-                                    box.classList.add('border-gray-700', 'focus:border-blue-500');
-                                }, 500);
-                            });
-                            updateHiddenPin();
-                            pinBoxes[0].focus();
-                            
-                            // Show error message
-                            const newError = document.createElement('div');
-                            newError.id = 'serverErrorMsg';
-                            newError.className = 'bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg mb-6 text-sm text-center font-semibold animate-pulse';
-                            newError.textContent = errorDiv.textContent.trim();
-                            form.parentNode.insertBefore(newError, form);
-                        }, 600);
-                        
-                    } else {
-                        console.log("Success PIN detected.");
-                        if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('success', form);
-                        // CORRECT PIN -> Green Tick Animation
+                        if (pinContainer) {
+                            pinContainer.classList.remove('animate-pin-shake');
+                            void pinContainer.offsetWidth;
+                            pinContainer.classList.add('animate-pin-shake');
+                        }
                         pinBoxes.forEach(box => {
-                            box.classList.remove('animate-spin-fast');
-                            box.style.transform = 'scale(0)';
-                            box.style.opacity = '0';
+                            box.value = '';
+                            box.readOnly = false;
+                            box.style.opacity = '1';
+                            box.style.borderColor = '#E11D2E';
+                            setTimeout(() => { box.style.borderColor = ''; }, 700);
                         });
-                        
-                        successTick.classList.remove('opacity-0', 'scale-0');
-                        successTick.classList.add('animate-pop-tick');
-                        
-                        // Web Pull Animation
+                        updateHiddenPin();
+                        if (retrieveBtn) {
+                            retrieveBtn.disabled = false;
+                            retrieveBtn.textContent = 'Retrieve File';
+                        }
+                        pinBoxes[0].focus();
+
+                        const newError = document.createElement('div');
+                        newError.id = 'serverErrorMsg';
+                        newError.className = 'bg-[#09090B] border border-[#E11D2E]/60 text-[#E11D2E] p-3 rounded-xl mb-3 text-xs text-center font-medium';
+                        newError.textContent = errorDiv.textContent.trim();
+                        form.parentNode.insertBefore(newError, form);
+                    } else {
+                        if (window.SpiddyHaptics) window.SpiddyHaptics.trigger('success', form);
+                        if (pinContainer) {
+                            pinContainer.style.opacity = '0';
+                            pinContainer.style.transform = 'scale(0.94)';
+                        }
+                        if (successTick) {
+                            successTick.classList.remove('opacity-0');
+                            successTick.classList.add('animate-pop-tick');
+                        }
+                        const card = document.querySelector('[data-page-card]');
                         setTimeout(() => {
-                            if (window.playThwipSound) window.playThwipSound();
-                            
-                            const targetForm = document.querySelector('[data-page-card]');
-                            const rect = targetForm.getBoundingClientRect();
-                            
-                            // Create web string
-                            const web = document.createElement('div');
-                            web.style.position = 'fixed';
-                            web.style.top = '-100vh';
-                            web.style.left = '50%';
-                            web.style.transform = 'translateX(-50%)';
-                            web.style.width = '3px';
-                            web.style.height = '100vh';
-                            web.style.background = 'linear-gradient(to bottom, rgba(255,255,255,0.2) 0%, rgba(255,255,255,1) 100%)';
-                            web.style.boxShadow = '0 0 10px rgba(255,255,255,0.8)';
-                            web.style.zIndex = '9999';
-                            
-                            // Create web splat at the bottom
-                            const splat = document.createElement('div');
-                            splat.style.position = 'absolute';
-                            splat.style.bottom = '-15px';
-                            splat.style.left = '50%';
-                            splat.style.transform = 'translateX(-50%)';
-                            splat.style.width = '30px';
-                            splat.style.height = '30px';
-                            splat.style.background = 'radial-gradient(circle, #ffffff 30%, rgba(255,255,255,0.2) 100%)';
-                            splat.style.borderRadius = '50%';
-                            splat.style.boxShadow = '0 0 15px rgba(255,255,255,0.9)';
-                            splat.style.filter = 'blur(1px)';
-                            web.appendChild(splat);
-                            
-                            document.body.appendChild(web);
-                            
-                            if (window.gsap) {
-                                // Shoot down
-                                gsap.to(web, {
-                                    top: rect.top - window.innerHeight + 40, // Splat lands near top of card
-                                    duration: 0.25,
-                                    ease: "power2.in",
-                                    onComplete: () => {
-                                        // Optional: Shake card slightly on impact
-                                        gsap.fromTo(targetForm, {y: 0}, {y: 5, duration: 0.05, yoyo: true, repeat: 1});
-                                        
-                                        // Yank up after a tiny pause
-                                        setTimeout(() => {
-                                            if (window.playThwipSound) window.playThwipSound(); // second pull sound
-                                            gsap.to([targetForm, web], {
-                                                y: -window.innerHeight,
-                                                duration: 0.4,
-                                                ease: "back.in(1.2)",
-                                                onComplete: () => {
-                                                    document.open();
-                                                    document.write(html);
-                                                    document.close();
-                                                }
-                                            });
-                                        }, 150);
-                                    }
-                                });
-                            } else {
-                                setTimeout(() => {
-                                    document.open();
-                                    document.write(html);
-                                    document.close();
-                                }, 500);
+                            if (card) {
+                                card.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+                                card.style.opacity = '0';
+                                card.style.transform = 'translateY(-6px)';
                             }
-                        }, 800); // Wait for the tick animation to finish
+                            setTimeout(() => {
+                                document.open();
+                                document.write(html);
+                                document.close();
+                            }, 200);
+                        }, 260);
                     }
                 } catch (err) {
-                    console.error("Fetch Error:", err);
-                    form.submit(); // Fallback to normal submission if fetch fails
+                    form.submit();
                 }
             });
         }

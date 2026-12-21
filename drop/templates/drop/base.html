@@ -40,18 +40,18 @@
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://spiddy-web.vercel.app{{ request.path }}">
-    <!-- Favicon Suite (Google Search 48x48+, Desktop, Android & iOS) -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'drop/images/favicon-16x16.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'drop/images/favicon-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="48x48" href="{% static 'drop/images/favicon-48x48.png' %}">
-    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'drop/images/favicon-96x96.png' %}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'drop/images/apple-touch-icon.png' %}">
-    <link rel="shortcut icon" href="/favicon.ico">
+    <!-- Favicon Suite (Spider Emblem — Desktop, Android & iOS) -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'drop/images/favicon-16x16.png' %}?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'drop/images/favicon-32x32.png' %}?v=2">
+    <link rel="icon" type="image/png" sizes="48x48" href="{% static 'drop/images/favicon-48x48.png' %}?v=2">
+    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'drop/images/favicon-96x96.png' %}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'drop/images/apple-touch-icon.png' %}?v=2">
+    <link rel="shortcut icon" href="/favicon.ico?v=2">
 
     <!-- PWA Configuration -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#dc2626">
+    <meta name="theme-color" content="#09090B">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -406,8 +406,8 @@
         </div>
     </footer>
 
-    <!-- Global Comic Bubble -->
-    <div id="spideyFactBubble" class="comic-bubble">
+    <!-- Global Comic Bubble (disabled in Noir theme so footer/forms stay clean) -->
+    <div id="spideyFactBubble" class="comic-bubble hidden" aria-hidden="true">
         <strong id="spideyFactType" class="text-red-500 uppercase tracking-widest block mb-1"></strong>
         <p id="spideyFactText" class="text-gray-800 m-0"></p>
     </div>
@@ -523,11 +523,13 @@
                 }
             }
 
-            // Start immediately, then loop every 12 seconds
-            setTimeout(() => {
-                showNextFact();
-                setInterval(showNextFact, 12000);
-            }, 1000);
+            // Bubble disabled in Spider-Verse Noir so it never covers footer or forms
+            if (false && bubble && typeEl && textEl) {
+                setTimeout(() => {
+                    showNextFact();
+                    setInterval(showNextFact, 12000);
+                }, 1000);
+            }
 
             // CTA Button Hover Popups
             const ctaPopup = document.getElementById('ctaPopup');

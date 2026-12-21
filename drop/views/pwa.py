@@ -25,24 +25,24 @@ def manifest_view(request):
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#0f1117",
-        "theme_color": "#dc2626",
+        "background_color": "#09090B",
+        "theme_color": "#E11D2E",
         "orientation": "portrait-primary",
         "icons": [
             {
-                "src": "/static/drop/images/android-chrome-192x192.png",
+                "src": "/static/drop/images/android-chrome-192x192.png?v=2",
                 "sizes": "192x192",
                 "type": "image/png",
                 "purpose": "any"
             },
             {
-                "src": "/static/drop/images/android-chrome-512x512.png",
+                "src": "/static/drop/images/android-chrome-512x512.png?v=2",
                 "sizes": "512x512",
                 "type": "image/png",
                 "purpose": "any"
             },
             {
-                "src": "/static/drop/images/android-chrome-512x512.png",
+                "src": "/static/drop/images/android-chrome-512x512.png?v=2",
                 "sizes": "512x512",
                 "type": "image/png",
                 "purpose": "maskable"

@@ -12,6 +12,7 @@ from django.core.files.base import File
 from django.db.models import F
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from ..constants import (
     BLOCKED_EXTENSIONS,
@@ -321,6 +322,7 @@ def get_file_view(request, pin):
         return render(request, 'drop/download.html', {'error': 'Invalid link. File does not exist.'})
 
 
+@xframe_options_sameorigin
 def file_preview_view(request, pin):
     drop = get_object_or_404(FileDrop, pin=pin)
     if drop.is_expired():
@@ -346,7 +348,7 @@ def download_view(request):
         locked, msg = check_pin_rate_limit(ip)
         if locked:
             return render(request, 'drop/download.html', {'error': msg})
-        pin = request.POST.get('pin', '').strip()
+        pin = "".join(c for c in request.POST.get('pin', '') if c.isdigit())
         pwd = request.POST.get('password', '').strip()
         try:
             drop = FileDrop.objects.get(pin=pin)
